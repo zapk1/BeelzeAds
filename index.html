@@ -820,36 +820,22 @@ pre.code-box { color:#1e293b; background:#ffffff; font-family:'Courier New',mono
             <button id="provBtnMailgun" onclick="setProvider('mailgun')" style="flex:1;padding:9px;border:none;border-radius:8px;background:#000;color:#fff;font-size:0.82rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;">
               <i data-lucide="zap" style="width:13px;height:13px;stroke-width:2.5;"></i> Mailgun
             </button>
-            <button id="provBtnBrevo" onclick="setProvider('brevo')" style="flex:1;padding:9px;border:none;border-radius:8px;background:transparent;color:#333;font-size:0.82rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;">
-              <i data-lucide="send" style="width:13px;height:13px;stroke-width:2.5;"></i> Brevo
+            <button id="provBtnSmtp" onclick="setProvider('smtp')" style="flex:1;padding:9px;border:none;border-radius:8px;background:transparent;color:#333;font-size:0.82rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;">
+              <i data-lucide="mail" style="width:13px;height:13px;stroke-width:2.5;"></i> SMTP / Zoho
             </button>
           </div>
         </div>
 
-        <!-- BREVO SETTINGS (hidden until Brevo selected) -->
-        <div id="brevoSection" style="display:none;border:1.5px solid #e5e5ea;border-radius:12px;padding:14px;background:#fafafa;flex-direction:column;gap:10px;">
+        <!-- SMTP SETTINGS (hidden until SMTP selected) -->
+        <div id="smtpSection" style="display:none;border:1.5px solid #e5e5ea;border-radius:12px;padding:14px;background:#fafafa;flex-direction:column;gap:10px;">
           <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:9px 12px;display:flex;gap:7px;align-items:flex-start;">
             <i data-lucide="info" style="width:12px;height:12px;color:#16a34a;flex-shrink:0;margin-top:2px;"></i>
-            <p style="font-size:0.72rem;color:#15803d;line-height:1.5;margin:0;">Brevo uses SMTP relay. Fill in your Brevo API key + SMTP login. The generated Python script uses smtplib over port 587 with STARTTLS.</p>
+            <p style="font-size:0.72rem;color:#15803d;line-height:1.5;margin:0;">Works with Zoho Mail, Gmail (App Password), and any SMTP provider. Click below to set your server, port, email and app password.</p>
           </div>
-          <div>
-            <label style="font-size:0.68rem;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:5px;">Brevo API Key</label>
-            <input id="brevoApiKey" type="password" placeholder="xkeysib-xxxxxxxxxxxxxxxxxxxxxxxx" oninput="mgAutoSave()" style="width:100%;padding:11px 14px;border:1.5px solid #e5e5ea;border-radius:10px;font-size:0.84rem;font-family:'Courier New',monospace;outline:none;background:#fff;box-sizing:border-box;" onfocus="this.style.borderColor='#000'" onblur="this.style.borderColor='#e5e5ea'"/>
-          </div>
-          <div>
-            <label style="font-size:0.68rem;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:5px;">SMTP Server</label>
-            <input id="brevoSmtpServer" placeholder="smtp-relay.brevo.com" value="smtp-relay.brevo.com" oninput="mgAutoSave()" style="width:100%;padding:11px 14px;border:1.5px solid #e5e5ea;border-radius:10px;font-size:0.84rem;font-family:'Courier New',monospace;outline:none;background:#fff;box-sizing:border-box;" onfocus="this.style.borderColor='#000'" onblur="this.style.borderColor='#e5e5ea'"/>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <div>
-              <label style="font-size:0.68rem;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:5px;">Port</label>
-              <input id="brevoPort" type="number" value="587" oninput="mgAutoSave()" style="width:100%;padding:11px 14px;border:1.5px solid #e5e5ea;border-radius:10px;font-size:0.84rem;font-family:'Inter',sans-serif;outline:none;background:#fff;box-sizing:border-box;" onfocus="this.style.borderColor='#000'" onblur="this.style.borderColor='#e5e5ea'"/>
-            </div>
-            <div>
-              <label style="font-size:0.68rem;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:5px;">SMTP Login</label>
-              <input id="brevoLogin" placeholder="b29cba001@smtp-brevo.com" oninput="mgAutoSave()" style="width:100%;padding:11px 14px;border:1.5px solid #e5e5ea;border-radius:10px;font-size:0.84rem;font-family:'Courier New',monospace;outline:none;background:#fff;box-sizing:border-box;" onfocus="this.style.borderColor='#000'" onblur="this.style.borderColor='#e5e5ea'"/>
-            </div>
-          </div>
+          <button onclick="openSmtpPopup()" style="width:100%;padding:12px;background:#000;color:#fff;border:none;border-radius:10px;font-size:0.84rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;justify-content:center;gap:7px;">
+            <i data-lucide="settings" style="width:15px;height:15px;stroke-width:2.5;"></i> Configure SMTP Settings
+          </button>
+          <div id="smtpSummary" style="font-size:0.72rem;color:#888;text-align:center;display:none;"></div>
         </div>
 
         <!-- SHARED SENDER SETTINGS (same for all accounts) -->
@@ -1310,6 +1296,47 @@ You received this because you opted in.</textarea>
 
 </div>
 
+<!-- ════ SMTP SETTINGS POPUP ════ -->
+<div id="smtpPopupOverlay" onclick="closeSmtpPopup()" style="display:none;position:fixed;inset:0;z-index:580;background:rgba(0,0,0,0.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);"></div>
+<div id="smtpPopup" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:581;background:#fff;border-radius:20px;width:min(420px,92vw);box-shadow:0 20px 60px rgba(0,0,0,0.2);border:1px solid rgba(0,0,0,0.06);overflow:hidden;">
+  <div style="padding:16px 20px;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:32px;height:32px;background:#000;border-radius:10px;display:flex;align-items:center;justify-content:center;">
+        <i data-lucide="mail" style="width:16px;height:16px;color:#fff;"></i>
+      </div>
+      <span style="font-weight:800;font-size:0.95rem;color:#111;">SMTP Settings (Zoho / Gmail)</span>
+    </div>
+    <button onclick="closeSmtpPopup()" style="background:#f5f5f5;border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+      <i data-lucide="x" style="width:14px;height:14px;color:#666;stroke-width:2.5;"></i>
+    </button>
+  </div>
+  <div style="padding:18px 20px;display:flex;flex-direction:column;gap:12px;">
+    <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:9px 12px;display:flex;gap:7px;align-items:flex-start;">
+      <i data-lucide="info" style="width:12px;height:12px;color:#0284c7;flex-shrink:0;margin-top:2px;"></i>
+      <p style="font-size:0.72rem;color:#0369a1;line-height:1.5;margin:0;">Zoho: smtp.zoho.com:587 · Gmail: smtp.gmail.com:587 (use App Password, not your normal password).</p>
+    </div>
+    <div>
+      <label style="font-size:0.68rem;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:5px;">SMTP Server / Host</label>
+      <input id="smtpServer" placeholder="smtp.zoho.com" oninput="mgAutoSave()" style="width:100%;padding:11px 14px;border:1.5px solid #e5e5ea;border-radius:10px;font-size:0.84rem;font-family:'Courier New',monospace;outline:none;background:#fff;box-sizing:border-box;" onfocus="this.style.borderColor='#000'" onblur="this.style.borderColor='#e5e5ea'"/>
+    </div>
+    <div>
+      <label style="font-size:0.68rem;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:5px;">Port</label>
+      <input id="smtpPort" type="number" value="587" oninput="mgAutoSave()" style="width:100%;padding:11px 14px;border:1.5px solid #e5e5ea;border-radius:10px;font-size:0.84rem;font-family:'Inter',sans-serif;outline:none;background:#fff;box-sizing:border-box;" onfocus="this.style.borderColor='#000'" onblur="this.style.borderColor='#e5e5ea'"/>
+    </div>
+    <div>
+      <label style="font-size:0.68rem;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:5px;">Email Address</label>
+      <input id="smtpEmail" placeholder="you@zoho.com" oninput="mgAutoSave()" style="width:100%;padding:11px 14px;border:1.5px solid #e5e5ea;border-radius:10px;font-size:0.84rem;font-family:'Courier New',monospace;outline:none;background:#fff;box-sizing:border-box;" onfocus="this.style.borderColor='#000'" onblur="this.style.borderColor='#e5e5ea'"/>
+    </div>
+    <div>
+      <label style="font-size:0.68rem;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:5px;">App Password</label>
+      <input id="smtpPassword" type="password" placeholder="Your app password" oninput="mgAutoSave()" style="width:100%;padding:11px 14px;border:1.5px solid #e5e5ea;border-radius:10px;font-size:0.84rem;font-family:'Courier New',monospace;outline:none;background:#fff;box-sizing:border-box;" onfocus="this.style.borderColor='#000'" onblur="this.style.borderColor='#e5e5ea'"/>
+    </div>
+    <button onclick="closeSmtpPopup()" style="width:100%;padding:13px;background:#000;color:#fff;border:none;border-radius:12px;font-size:0.9rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:4px;">
+      <i data-lucide="check" style="width:16px;height:16px;stroke-width:2.5;"></i> Save
+    </button>
+  </div>
+</div>
+
 
 <!-- ════ CLEAR ALL POPUP ════ -->
 <div id="clearPopupOverlay" onclick="closeClearPopup()" style="display:none;position:fixed;inset:0;z-index:580;background:rgba(0,0,0,0.4);"></div>
@@ -1729,7 +1756,7 @@ function closeMg() {
 }
 
 function mgAutoSave() {
-      ['mgKey','mgDomain','mgYourEmail','mgFromName','mgFromEmail','mgSubject','mgBody','mgRecip','mgCtaUrl','mgCtaText','footerMoyaLink','footerMoyaPhone','footerMoyaText','footerWhatsAppPhone','footerWhatsAppText','mgWaitAfterAll','mgBatchMin','mgBatchMax','mgDelayMin','mgDelayMax','mgEmailsPerHour','brevoApiKey','brevoSmtpServer','brevoPort','brevoLogin'].forEach(id => {
+      ['mgKey','mgDomain','mgYourEmail','mgFromName','mgFromEmail','mgSubject','mgBody','mgRecip','mgCtaUrl','mgCtaText','footerMoyaLink','footerMoyaPhone','footerMoyaText','footerWhatsAppPhone','footerWhatsAppText','mgWaitAfterAll','mgBatchMin','mgBatchMax','mgDelayMin','mgDelayMax','mgEmailsPerHour','smtpServer','smtpPort','smtpEmail','smtpPassword'].forEach(id => {
     const el = document.getElementById(id);
     if (el) localStorage.setItem('beelze_' + id, el.value);
   });
@@ -1738,7 +1765,7 @@ function mgAutoSave() {
 }
 
 function mgLoadSaved() {
-  ['mgKey','mgDomain','mgYourEmail','mgFromName','mgFromEmail','mgSubject','mgBody','mgRecip','mgCtaUrl','mgCtaText','footerMoyaLink','footerMoyaPhone','footerMoyaText','footerWhatsAppPhone','footerWhatsAppText','mgBatchMin','mgBatchMax','mgDelayMin','mgDelayMax','mgEmailsPerHour','brevoApiKey','brevoSmtpServer','brevoPort','brevoLogin'].forEach(id => {
+  ['mgKey','mgDomain','mgYourEmail','mgFromName','mgFromEmail','mgSubject','mgBody','mgRecip','mgCtaUrl','mgCtaText','footerMoyaLink','footerMoyaPhone','footerMoyaText','footerWhatsAppPhone','footerWhatsAppText','mgBatchMin','mgBatchMax','mgDelayMin','mgDelayMax','mgEmailsPerHour','smtpServer','smtpPort','smtpEmail','smtpPassword'].forEach(id => {
     const el = document.getElementById(id);
     const v = localStorage.getItem('beelze_' + id);
     if (el && v) el.value = v;
@@ -2060,11 +2087,11 @@ function ctrlStopRepeat() {
 function ctrlMoveUp() {
   if (canvasSelectedId === 'canvasFooter') {
     var footer = document.getElementById('canvasFooter');
-    var cur = parseInt(footer.getAttribute('data-margin-top') || '0');
+    var cur = parseInt(footer.getAttribute('data-offset-y') || '0');
     var next = cur - 12;
-    footer.style.marginTop = next + 'px';
-    footer.setAttribute('data-margin-top', next);
-    localStorage.setItem('beelze_footer_margin_top', next);
+    footer.style.transform = 'translateY(' + next + 'px)';
+    footer.setAttribute('data-offset-y', next);
+    localStorage.setItem('beelze_footer_offset_y', next);
     return;
   }
   var el = getSelectedCanvasElement();
@@ -2078,11 +2105,11 @@ function ctrlMoveUp() {
 function ctrlMoveDown() {
   if (canvasSelectedId === 'canvasFooter') {
     var footer = document.getElementById('canvasFooter');
-    var cur = parseInt(footer.getAttribute('data-margin-top') || '0');
+    var cur = parseInt(footer.getAttribute('data-offset-y') || '0');
     var next = cur + 12;
-    footer.style.marginTop = next + 'px';
-    footer.setAttribute('data-margin-top', next);
-    localStorage.setItem('beelze_footer_margin_top', next);
+    footer.style.transform = 'translateY(' + next + 'px)';
+    footer.setAttribute('data-offset-y', next);
+    localStorage.setItem('beelze_footer_offset_y', next);
     return;
   }
   var el = getSelectedCanvasElement();
@@ -2968,37 +2995,35 @@ ${footerCodeHtml}
 </body>
 </html>`;
 
-  // ── BREVO SMTP CODE GENERATION ──
-  if (mgProvider === 'brevo') {
-    const brevoKey = document.getElementById('brevoApiKey') ? document.getElementById('brevoApiKey').value.trim() : '';
-    const smtpServer = document.getElementById('brevoSmtpServer') ? (document.getElementById('brevoSmtpServer').value.trim() || 'smtp-relay.brevo.com') : 'smtp-relay.brevo.com';
-    const smtpPort = parseInt(document.getElementById('brevoPort') ? document.getElementById('brevoPort').value : '587') || 587;
-    const smtpLogin = document.getElementById('brevoLogin') ? document.getElementById('brevoLogin').value.trim() : '';
-    const fromNameB = document.getElementById('mgFromName') ? (document.getElementById('mgFromName').value.trim() || 'Dark Master Store') : 'Dark Master Store';
-    const fromPrefixB = document.getElementById('mgFromEmail') ? (document.getElementById('mgFromEmail').value.trim() || 'BeelzeAds') : 'BeelzeAds';
-    const yourEmailB = document.getElementById('mgYourEmail') ? document.getElementById('mgYourEmail').value.trim() : '';
-    const fromEmailB = yourEmailB || (fromPrefixB + '@beelzeapps.co.za');
+// ── SMTP CODE GENERATION (Zoho / Gmail / any SMTP) ──
+  if (mgProvider === 'smtp') {
+    const smtpServer = document.getElementById('smtpServer') ? (document.getElementById('smtpServer').value.trim() || 'smtp.zoho.com') : 'smtp.zoho.com';
+    const smtpPort = parseInt(document.getElementById('smtpPort') ? document.getElementById('smtpPort').value : '587') || 587;
+    const smtpEmail = document.getElementById('smtpEmail') ? document.getElementById('smtpEmail').value.trim() : '';
+    const smtpPassword = document.getElementById('smtpPassword') ? document.getElementById('smtpPassword').value.trim() : '';
+    const fromNameS = document.getElementById('mgFromName') ? (document.getElementById('mgFromName').value.trim() || 'Dark Master Store') : 'Dark Master Store';
+    const fromEmailS = smtpEmail || (document.getElementById('mgYourEmail') ? document.getElementById('mgYourEmail').value.trim() : '') || 'you@example.com';
 
-    const brevoCode = `import smtplib
+    const smtpCode = `import smtplib
 import random
 import time
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 
 # ═══════════════════════════════════════════════════════════
-# BREVO SMTP EMAIL SENDER
+# SMTP EMAIL SENDER (Zoho / Gmail / any SMTP)
 # Server: ${smtpServer}:${smtpPort}
 # ═══════════════════════════════════════════════════════════
 
-# ── BREVO SMTP SETTINGS ──
+# ── SMTP SETTINGS ──
 SMTP_SERVER = "${smtpServer}"
 SMTP_PORT = ${smtpPort}
-SMTP_LOGIN = "${smtpLogin}"
-SMTP_PASSWORD = "${brevoKey}"   # Your Brevo API key (xkeysib-...)
+SMTP_EMAIL = "${smtpEmail}"
+SMTP_PASSWORD = "${smtpPassword}"
 
 # ── SENDER SETTINGS ──
-FROM_NAME = "${fromNameB}"
-FROM_EMAIL = "${fromEmailB}"
+FROM_NAME = "${fromNameS}"
+FROM_EMAIL = "${fromEmailS}"
 EMAILS_PER_HOUR = ${emailsPerHour}
 
 html_template = """${emailHtmlPy}"""
@@ -3007,10 +3032,10 @@ recipients = ${recipsPy}
 
 total_emails = len(recipients)
 print(f"{'='*60}")
-print(f"BEELZEADS — BREVO SMTP SENDER")
+print(f"BEELZEADS — SMTP SENDER")
 print(f"{'='*60}")
 print(f"SMTP: {SMTP_SERVER}:{SMTP_PORT}")
-print(f"Login: {SMTP_LOGIN}")
+print(f"Login: {SMTP_EMAIL}")
 print(f"From: {FROM_NAME} <{FROM_EMAIL}>")
 print(f"Total recipients: {total_emails}")
 print(f"Emails per hour: {EMAILS_PER_HOUR}")
@@ -3061,7 +3086,7 @@ while email_index < total_emails:
         try:
             server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT, timeout=30)
             server.starttls()
-            server.login(SMTP_LOGIN, SMTP_PASSWORD)
+            server.login(SMTP_EMAIL, SMTP_PASSWORD)
 
             for recip in batch:
                 msg = MIMEMultipart("alternative")
@@ -3101,7 +3126,7 @@ while email_index < total_emails:
             no_progress_rounds += 1
             print(f"\\n⚠️  NO PROGRESS in round {hour_round}!")
             if no_progress_rounds >= 3:
-                print(f"\\n🛑 STOPPING — 3 rounds with no progress. Check Brevo credentials.")
+                print(f"\\n🛑 STOPPING — 3 rounds with no progress. Check SMTP credentials.")
                 break
         else:
             no_progress_rounds = 0
@@ -3118,8 +3143,8 @@ print(f"✅ ALL DONE!")
 print(f"   Total sent: {total_sent}/{total_emails}")
 print(f"{'='*60}")
 `;
-    const elB = document.getElementById('mgCode');
-    if (elB) elB.textContent = brevoCode;
+    const elS = document.getElementById('mgCode');
+    if (elS) elS.textContent = smtpCode;
     return;
   }
 
@@ -3771,22 +3796,50 @@ let mgProvider = 'mailgun';
 function setProvider(p) {
   mgProvider = p;
   var bM = document.getElementById('provBtnMailgun');
-  var bB = document.getElementById('provBtnBrevo');
+  var bS = document.getElementById('provBtnSmtp');
   var secM = document.getElementById('mailgunSection');
-  var secB = document.getElementById('brevoSection');
-  if (p === 'brevo') {
+  var secS = document.getElementById('smtpSection');
+  if (p === 'smtp') {
     bM.style.background='transparent'; bM.style.color='#333';
-    bB.style.background='#000'; bB.style.color='#fff';
+    bS.style.background='#000'; bS.style.color='#fff';
     if(secM) secM.style.display='none';
-    if(secB) secB.style.display='flex';
+    if(secS) secS.style.display='flex';
+    updateSmtpSummary();
   } else {
     bM.style.background='#000'; bM.style.color='#fff';
-    bB.style.background='transparent'; bB.style.color='#333';
+    bS.style.background='transparent'; bS.style.color='#333';
     if(secM) secM.style.display='block';
-    if(secB) secB.style.display='none';
+    if(secS) secS.style.display='none';
   }
   localStorage.setItem('beelze_provider', p);
   i();
+}
+
+function openSmtpPopup() {
+  document.getElementById('smtpPopupOverlay').style.display = 'block';
+  document.getElementById('smtpPopup').style.display = 'block';
+  document.body.style.overflow = 'hidden';
+  i();
+}
+function closeSmtpPopup() {
+  document.getElementById('smtpPopupOverlay').style.display = 'none';
+  document.getElementById('smtpPopup').style.display = 'none';
+  document.body.style.overflow = '';
+  updateSmtpSummary();
+  mgAutoSave();
+}
+function updateSmtpSummary() {
+  var summary = document.getElementById('smtpSummary');
+  if (!summary) return;
+  var server = document.getElementById('smtpServer') ? document.getElementById('smtpServer').value.trim() : '';
+  var port = document.getElementById('smtpPort') ? document.getElementById('smtpPort').value.trim() : '';
+  var email = document.getElementById('smtpEmail') ? document.getElementById('smtpEmail').value.trim() : '';
+  if (server || email) {
+    summary.style.display = 'block';
+    summary.textContent = (email || 'Not set') + ' @ ' + (server || 'Not set') + ':' + (port || '587');
+  } else {
+    summary.style.display = 'none';
+  }
 }
 
 function openMailgun() { openMg(); }
@@ -4262,12 +4315,12 @@ window.addEventListener('DOMContentLoaded', function() {
         syncCanvasHeader();
         syncCanvasFooter();
         // Restore saved footer position
-        var savedMargin = parseInt(localStorage.getItem('beelze_footer_margin_top') || '0');
-        if (savedMargin !== 0) {
+        var savedOffset = parseInt(localStorage.getItem('beelze_footer_offset_y') || '0');
+        if (savedOffset !== 0) {
           var footer = document.getElementById('canvasFooter');
           if (footer) {
-            footer.style.marginTop = savedMargin + 'px';
-            footer.setAttribute('data-margin-top', savedMargin);
+            footer.style.transform = 'translateY(' + savedOffset + 'px)';
+            footer.setAttribute('data-offset-y', savedOffset);
           }
         }
         canvasSavePreviewData();
