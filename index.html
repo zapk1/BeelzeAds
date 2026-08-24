@@ -562,9 +562,15 @@ pre.code-box { color:#1e293b; background:#ffffff; font-family:'Courier New',mono
       <button onclick="switchToFilter()" id="topFilterBtn" style="width:36px;height:36px;border-radius:50%;background:#fff;border:none;box-shadow:0 1px 6px rgba(0,0,0,0.1);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;" title="Mail Filter">
         <i data-lucide="filter" style="width:16px;height:16px;color:#6366f1;"></i>
       </button>
-                  <button onclick="switchToMailgun()" id="topMailgunBtn" style="width:36px;height:36px;border-radius:50%;background:#fff;border:none;box-shadow:0 1px 6px rgba(0,0,0,0.1);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;position:relative;" title="Email Campaign Editor">
+          <button onclick="switchToMailgun()" id="topMailgunBtn" style="width:36px;height:36px;border-radius:50%;background:#fff;border:none;box-shadow:0 1px 6px rgba(0,0,0,0.1);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;position:relative;" title="Email Campaign Editor">
         <i data-lucide="smartphone" style="width:16px;height:16px;color:#111;"></i>
         <span style="position:absolute;top:7px;right:7px;width:6px;height:6px;background:#f06b26;border-radius:50%;border:1.5px solid #fff;"></span>
+      </button>
+      <button onclick="openTemplatesPanel()" id="topTemplatesBtn" style="width:36px;height:36px;border-radius:50%;background:#fff;border:none;box-shadow:0 1px 6px rgba(0,0,0,0.1);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;" title="Saved Templates">
+        <i data-lucide="layout-template" style="width:16px;height:16px;color:#6366f1;"></i>
+      </button>
+      <button onclick="openAccountsPanel()" id="topProfileBtn" style="width:36px;height:36px;border-radius:50%;background:#fff;border:none;box-shadow:0 1px 6px rgba(0,0,0,0.1);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;" title="Accounts Manager">
+        <i data-lucide="user-cog" style="width:16px;height:16px;color:#111;"></i>
       </button>
       <button onclick="switchToMailgun()" id="topArrowBtn" style="position:relative;width:36px;height:36px;border-radius:50%;background:#fff;border:none;box-shadow:0 1px 6px rgba(0,0,0,0.1);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;" title="Open Editor Panel">
         <i data-lucide="arrow-right" style="width:16px;height:16px;color:#000;"></i>
@@ -1338,6 +1344,62 @@ You received this because you opted in.</textarea>
 </div>
 
 
+<!-- ════ ACCOUNTS MANAGER PANEL ════ -->
+<div id="accountsOverlay" onclick="closeAccountsPanel()" style="display:none;position:fixed;inset:0;z-index:601;background:rgba(0,0,0,0.4);"></div>
+<div id="accountsPanel" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:602;background:#fff;border-radius:20px;width:min(560px,94vw);max-height:86vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.2);">
+  <div style="padding:16px 20px;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;z-index:2;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <i data-lucide="user-cog" style="width:18px;height:18px;color:#111;"></i>
+      <span style="font-weight:800;font-size:0.95rem;">Accounts Manager</span>
+    </div>
+    <button onclick="closeAccountsPanel()" style="background:#f5f5f5;border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+      <i data-lucide="x" style="width:14px;height:14px;color:#666;"></i>
+    </button>
+  </div>
+  <div style="padding:18px 20px;">
+    <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:10px 13px;margin-bottom:16px;display:flex;gap:8px;align-items:flex-start;">
+      <i data-lucide="info" style="width:13px;height:13px;color:#0284c7;flex-shrink:0;margin-top:2px;"></i>
+      <p style="font-size:0.74rem;color:#0369a1;line-height:1.5;margin:0;">Pick a section, enter the business credentials, save. Then in the Campaign Editor, open this panel, tap the section toggle, and tap a saved business to autofill its fields.</p>
+    </div>
+    <!-- Section pills -->
+    <div id="accSectionPills" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;"></div>
+    <!-- Add form -->
+    <div style="background:#fafafa;border:1.5px solid #e5e5ea;border-radius:14px;padding:14px;margin-bottom:14px;">
+      <div style="font-size:0.78rem;font-weight:700;margin-bottom:10px;color:#111;">Add <span id="accSectionLabel">Mailgun API</span> Account</div>
+      <div id="accFormFields" style="display:flex;flex-direction:column;gap:10px;"></div>
+      <button onclick="accSaveCurrent()" style="margin-top:12px;width:100%;padding:12px;background:#000;color:#fff;border:none;border-radius:10px;font-size:0.86rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;justify-content:center;gap:7px;">
+        <i data-lucide="save" style="width:15px;height:15px;"></i> Save Account
+      </button>
+    </div>
+    <!-- Saved list -->
+    <div style="font-size:0.78rem;font-weight:700;margin-bottom:8px;color:#111;display:flex;align-items:center;gap:6px;">
+      <i data-lucide="server" style="width:14px;height:14px;"></i> Saved Accounts
+    </div>
+    <div id="accSavedList" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+</div>
+
+<!-- ════ TEMPLATES PANEL ════ -->
+<div id="templatesOverlay" onclick="closeTemplatesPanel()" style="display:none;position:fixed;inset:0;z-index:601;background:rgba(0,0,0,0.4);"></div>
+<div id="templatesPanel" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:602;background:#fff;border-radius:20px;width:min(680px,94vw);max-height:86vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.2);">
+  <div style="padding:16px 20px;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;z-index:2;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <i data-lucide="layout-template" style="width:18px;height:18px;color:#111;"></i>
+      <span style="font-weight:800;font-size:0.95rem;">Saved Templates</span>
+    </div>
+    <button onclick="closeTemplatesPanel()" style="background:#f5f5f5;border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+      <i data-lucide="x" style="width:14px;height:14px;color:#666;"></i>
+    </button>
+  </div>
+  <div style="padding:18px 20px;">
+    <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 13px;margin-bottom:16px;display:flex;gap:8px;align-items:flex-start;">
+      <i data-lucide="check-circle" style="width:13px;height:13px;color:#16a34a;flex-shrink:0;margin-top:2px;"></i>
+      <p style="font-size:0.74rem;color:#15803d;line-height:1.5;margin:0;">Each template shows the real email preview (not code). Tap one to load it back into the editor — your fields, recipients, and image URLs all come back. Then change recipients or regenerate the Python code.</p>
+    </div>
+    <div id="tplList" style="display:flex;flex-direction:column;gap:12px;"></div>
+  </div>
+</div>
+
 <!-- ════ CLEAR ALL POPUP ════ -->
 <div id="clearPopupOverlay" onclick="closeClearPopup()" style="display:none;position:fixed;inset:0;z-index:580;background:rgba(0,0,0,0.4);"></div>
 <div id="clearPopup" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:581;background:#fff;border-radius:20px;width:min(360px,88vw);box-shadow:0 20px 60px rgba(0,0,0,0.2);border:1px solid rgba(0,0,0,0.06);overflow:hidden;">
@@ -1594,8 +1656,418 @@ You received this because you opted in.</textarea>
 
 
 
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+  import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, where, orderBy } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyC1ucCwM7ebqN-gWHT2NmkqYdK3KZBWv5o",
+    authDomain: "dark-master-store.firebaseapp.com",
+    projectId: "dark-master-store",
+    storageBucket: "dark-master-store.firebasestorage.app",
+    messagingSenderId: "245130963951",
+    appId: "1:245130963951:web:50cdae51f5c59fa8ad641a",
+    measurementId: "G-SZ9JXD2QCB"
+  };
+  const fbApp = initializeApp(firebaseConfig);
+  const fbDb = getFirestore(fbApp);
+
+  // expose to global scope so non-module script can use them
+  window.fbDb = fbDb;
+  window.fb = {
+    collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, where, orderBy
+  };
+
+  // ── ACCOUNTS (Firestore) ──
+  window.fbSaveAccount = async function(account){
+    const ref = await addDoc(collection(fbDb, 'beelze_accounts'), {
+      ...account,
+      created: new Date().toISOString()
+    });
+    return ref.id;
+  };
+  window.fbUpdateAccount = async function(id, data){
+    await updateDoc(doc(fbDb, 'beelze_accounts', id), data);
+  };
+  window.fbDeleteAccount = async function(id){
+    await deleteDoc(doc(fbDb, 'beelze_accounts', id));
+  };
+  window.fbLoadAccounts = async function(){
+    const snap = await getDocs(collection(fbDb, 'beelze_accounts'));
+    return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  };
+
+  // ── TEMPLATES (Firestore) ──
+  window.fbSaveTemplate = async function(tpl){
+    const ref = await addDoc(collection(fbDb, 'beelze_templates'), {
+      ...tpl,
+      created: new Date().toISOString()
+    });
+    return ref.id;
+  };
+  window.fbDeleteTemplate = async function(id){
+    await deleteDoc(doc(fbDb, 'beelze_templates', id));
+  };
+  window.fbLoadTemplates = async function(){
+    const snap = await getDocs(collection(fbDb, 'beelze_templates'));
+    return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  };
+  
+  </script>
+
 <script>
+
 function i(){ if(typeof lucide!=='undefined') lucide.createIcons(); }
+
+// ════════════════════════════════════════════════
+// ACCOUNTS MANAGER — Firestore + localStorage fallback
+// ════════════════════════════════════════════════
+const accSections = {
+  mailgun:    { label:'Mailgun API',    fields:[['businessName','Business Name'],['apiKey','API Key'],['domain','Domain (mail.x.com)']] },
+  smtp:       { label:'SMTP / App Password', fields:[['businessName','Business Name'],['smtpServer','SMTP Server'],['smtpPort','Port'],['smtpEmail','Email'],['smtpPassword','App Password']] },
+  brevo:      { label:'Brevo API',      fields:[['businessName','Business Name'],['apiKey','API Key'],['senderEmail','Sender Email']] },
+  mailgunSmtp:{ label:'Mailgun SMTP',   fields:[['businessName','Business Name'],['smtpServer','SMTP Server'],['smtpPort','Port'],['smtpEmail','Email'],['smtpPassword','Password'],['domain','Domain']] }
+};
+let accCurrentSection = 'mailgun';
+let accCached = []; // local cache of saved accounts
+
+function openAccountsPanel(){
+  document.getElementById('accountsOverlay').style.display='block';
+  document.getElementById('accountsPanel').style.display='block';
+  document.body.style.overflow='hidden';
+  accRenderPills();
+  accRenderForm();
+  accRefreshList();
+  i();
+}
+function closeAccountsPanel(){
+  document.getElementById('accountsOverlay').style.display='none';
+  document.getElementById('accountsPanel').style.display='none';
+  document.body.style.overflow='';
+}
+function accRenderPills(){
+  const wrap = document.getElementById('accSectionPills');
+  wrap.innerHTML = Object.keys(accSections).map(k =>
+    `<button onclick="accPickSection('${k}')" style="padding:8px 14px;border-radius:99px;border:1.5px solid ${k===accCurrentSection?'#000':'#e0e0e0'};background:${k===accCurrentSection?'#000':'#fff'};color:${k===accCurrentSection?'#fff':'#333'};font-size:0.78rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;">${accSections[k].label}</button>`
+  ).join('');
+}
+function accPickSection(k){
+  accCurrentSection = k;
+  accRenderPills();
+  accRenderForm();
+  accRefreshList();
+  i();
+}
+function accRenderForm(){
+  const sec = accSections[accCurrentSection];
+  document.getElementById('accSectionLabel').textContent = sec.label;
+  document.getElementById('accFormFields').innerHTML = sec.fields.map(f =>
+    `<div><label style="font-size:0.68rem;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:5px;">${f[1]}</label><input id="accField_${f[0]}" placeholder="${f[1]}" style="width:100%;padding:10px 13px;border:1.5px solid #e5e5ea;border-radius:9px;font-size:0.84rem;font-family:'Inter',sans-serif;outline:none;background:#fff;box-sizing:border-box;${f[0].toLowerCase().includes('password')?'':''}" onfocus="this.style.borderColor='#000'" onblur="this.style.borderColor='#e5e5ea'"></div>`
+  ).join('');
+  i();
+}
+async function accSaveCurrent(){
+  const sec = accSections[accCurrentSection];
+  const data = { section: accCurrentSection, sectionLabel: sec.label };
+  let valid = true;
+  sec.fields.forEach(f=>{
+    const el = document.getElementById('accField_'+f[0]);
+    data[f[0]] = el ? el.value.trim() : '';
+    if(!data[f[0]]) valid = false;
+  });
+  if(!valid){ alert('Fill all fields first.'); return; }
+  // localStorage cache (prevents loss)
+  let cache = JSON.parse(localStorage.getItem('beelze_accounts_cache')||'[]');
+  cache.push(data);
+  localStorage.setItem('beelze_accounts_cache', JSON.stringify(cache));
+  // Firestore
+  if(window.fbSaveAccount){
+    try { await window.fbSaveAccount(data); } catch(e){ console.warn('Firestore save failed, kept in localStorage', e); }
+  }
+  // clear form
+  sec.fields.forEach(f=>{ const el=document.getElementById('accField_'+f[0]); if(el) el.value=''; });
+  accRefreshList();
+  accToast('Account saved');
+}
+async function accRefreshList(){
+  // load from Firestore, fall back to cache
+  let list = [];
+  if(window.fbLoadAccounts){
+    try { list = await window.fbLoadAccounts(); } catch(e){ list = []; }
+  }
+  if(!list.length){
+    list = (JSON.parse(localStorage.getItem('beelze_accounts_cache')||'[]')).map((d,i)=>({id:'local_'+i, ...d}));
+  }
+  accCached = list;
+  const sec = accSections[accCurrentSection];
+  const filtered = list.filter(a => a.section === accCurrentSection);
+  const wrap = document.getElementById('accSavedList');
+  if(!filtered.length){
+    wrap.innerHTML = '<div style="padding:20px;text-align:center;color:#bbb;font-size:0.82rem;background:#fafafa;border-radius:10px;border:1.5px dashed #e0e0e0;">No saved accounts in this section yet.</div>';
+    i(); return;
+  }
+  wrap.innerHTML = filtered.map(a=>{
+    const primary = a.businessName || a.apiKey || a.smtpEmail || 'Account';
+    const sub = a.domain || a.smtpServer || '';
+    return `<div style="background:#fafafa;border:1.5px solid #e5e5ea;border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+      <div style="flex:1;">
+        <div style="font-size:0.84rem;font-weight:700;color:#111;">${primary}</div>
+        <div style="font-size:0.72rem;color:#888;">${sub} · ${sec.label}</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button onclick="accApplyToFields('${a.id}')" style="background:#000;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-size:0.74rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:5px;"><i data-lucide="check" style="width:11px;height:11px;"></i> Use</button>
+        <button onclick="accDelete('${a.id}')" style="background:#fff;color:#e74c3c;border:1.5px solid #fecaca;border-radius:8px;padding:8px 12px;font-size:0.74rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:5px;"><i data-lucide="trash-2" style="width:11px;height:11px;"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+  i();
+}
+function accFind(id){
+  return accCached.find(a => a.id === id);
+}
+function accApplyToFields(id){
+  const a = accFind(id);
+  if(!a) return;
+  // Mailgun accounts list
+  if(a.section === 'mailgun'){
+    if(!mgAccounts.some(x => x.apiKey === a.apiKey)){
+      mgAccounts.push({ apiKey: a.apiKey, domain: a.domain });
+      mgSaveAccounts();
+    }
+    setProvider('mailgun');
+  } else if(a.section === 'smtp' || a.section === 'mailgunSmtp'){
+    setVal('smtpServer', a.smtpServer);
+    setVal('smtpPort', a.smtpPort);
+    setVal('smtpEmail', a.smtpEmail);
+    setVal('smtpPassword', a.smtpPassword);
+    setProvider('smtp');
+  } else if(a.section === 'brevo'){
+    // Brevo uses SMTP-style — map into smtp fields as a convenience
+    setVal('smtpServer', 'smtp-relay.brevo.com');
+    setVal('smtpPort', '587');
+    setVal('smtpEmail', a.senderEmail);
+    setVal('smtpPassword', a.apiKey);
+    setProvider('smtp');
+  }
+  setVal('mgFromName', a.businessName || '');
+  mgAutoSave();
+  closeAccountsPanel();
+  openMgDrawer();
+  setTimeout(()=>{ mgUpdatePreview(); i(); }, 200);
+  accToast('Credentials applied to fields');
+}
+async function accDelete(id){
+  if(id.startsWith('local_')){
+    let cache = JSON.parse(localStorage.getItem('beelze_accounts_cache')||'[]');
+    cache.splice(parseInt(id.replace('local_','')), 1);
+    localStorage.setItem('beelze_accounts_cache', JSON.stringify(cache));
+  } else if(window.fbDeleteAccount){
+    try { await window.fbDeleteAccount(id); } catch(e){}
+  }
+  accRefreshList();
+}
+function setVal(id, val){ const el = document.getElementById(id); if(el && val) el.value = val; }
+function accToast(msg){
+  const t = document.createElement('div');
+  t.textContent = msg;
+  t.style.cssText='position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#000;color:#fff;padding:10px 18px;border-radius:99px;font-size:0.8rem;font-weight:600;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,0.2);';
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 2200);
+}
+
+// ════════════════════════════════════════════════
+// TEMPLATES — Firestore + localStorage fallback
+// ════════════════════════════════════════════════
+let tplCached = [];
+function openTemplatesPanel(){
+  document.getElementById('templatesOverlay').style.display='block';
+  document.getElementById('templatesPanel').style.display='block';
+  document.body.style.overflow='hidden';
+  tplRefresh();
+  i();
+}
+function closeTemplatesPanel(){
+  document.getElementById('templatesOverlay').style.display='none';
+  document.getElementById('templatesPanel').style.display='none';
+  document.body.style.overflow='';
+}
+function tplCollect(){
+  // gather full current campaign state
+  const get = id => { const el=document.getElementById(id); return el?el.value:''; };
+  return {
+    name: get('mgSubject') || 'Untitled',
+    subject: get('mgSubject'),
+    body: get('mgBody'),
+    ctaUrl: get('mgCtaUrl'),
+    ctaText: get('mgCtaText'),
+    fromName: get('mgFromName'),
+    fromEmail: get('mgFromEmail'),
+    yourEmail: get('mgYourEmail'),
+    emailsPerHour: get('mgEmailsPerHour'),
+    footerMoyaLink: get('footerMoyaLink'),
+    footerMoyaPhone: get('footerMoyaPhone'),
+    footerMoyaText: get('footerMoyaText'),
+    footerWhatsAppPhone: get('footerWhatsAppPhone'),
+    footerWhatsAppText: get('footerWhatsAppText'),
+    batchMin: get('mgBatchMin'),
+    batchMax: get('mgBatchMax'),
+    delayMin: get('mgDelayMin'),
+    delayMax: get('mgDelayMax'),
+    waitAfterAll: get('mgWaitAfterAll'),
+    provider: mgProvider,
+    footerType: mgFooterType,
+    font: emailFont,
+    colors: { ...emailColors },
+    logo: { ...logoState },
+    images: mgImages.slice(),
+    canvas: canvasElements.map(e=>({ id:e.id, type:e.type, x:e.x, y:e.y, w:e.w, h:e.h, text:e.text, url:e.url, color:e.color, font:e.font, linkUrl:e.linkUrl, textAlign:e.textAlign })),
+    recipients: get('mgRecip'),
+    smtp: { server:get('smtpServer'), port:get('smtpPort'), email:get('smtpEmail'), password:get('smtpPassword') },
+    accounts: mgAccounts.slice()
+  };
+}
+async function tplSaveCurrent(){
+  const tpl = tplCollect();
+  // localStorage fallback
+  let cache = JSON.parse(localStorage.getItem('beelze_templates_cache')||'[]');
+  cache.unshift(tpl);
+  if(cache.length > 30) cache = cache.slice(0,30);
+  localStorage.setItem('beelze_templates_cache', JSON.stringify(cache));
+  // Firestore
+  if(window.fbSaveTemplate){
+    try { await window.fbSaveTemplate(tpl); } catch(e){ console.warn('Firestore save failed, kept in localStorage', e); }
+  }
+}
+function tplPreviewHTML(tpl){
+  // build a real-looking preview (NOT the code)
+  const font = tpl.font || 'Arial,Helvetica,sans-serif';
+  const hdr = (tpl.colors && tpl.colors.header) || '#fff';
+  const hdrTxt = (tpl.colors && tpl.colors.headerText) || '#000';
+  const btn = (tpl.colors && tpl.colors.button) || '#6366f1';
+  let body = '';
+  if(tpl.body){
+    body += '<p style="margin:12px 0;font-size:15px;line-height:2;color:#222;font-family:'+font+';">'+(tpl.body||'').replace(/\n/g,'<br>')+'</p>';
+  }
+  if(tpl.canvas){
+    tpl.canvas.filter(c=>c.type==='text').forEach(c=>{
+      body += '<p style="margin:10px 0;font-size:15px;line-height:2;color:#222;font-family:'+(c.font||font)+';">'+(c.text||'').replace(/\n/g,'<br>')+'</p>';
+    });
+    tpl.canvas.filter(c=>c.type==='image').forEach(c=>{
+      body += '<div style="text-align:center;margin:10px 0;"><img src="'+c.url+'" style="max-width:100%;border-radius:8px;display:block;margin:0 auto;"></div>';
+    });
+  }
+  if(tpl.images && tpl.images.length){
+    tpl.images.forEach(img=>{
+      body += '<div style="text-align:center;margin:10px 0;"><img src="'+img.url+'" style="max-width:100%;border-radius:8px;display:block;margin:0 auto;"></div>';
+    });
+  }
+  if(tpl.ctaUrl || tpl.ctaText){
+    body += '<div style="text-align:center;padding:10px 0;"><span style="background:'+btn+';color:#fff;padding:14px 38px;text-decoration:none;font-weight:700;border-radius:24px;display:inline-block;font-size:16px;font-family:'+font+';">'+(tpl.ctaText||'Shop Now')+'</span></div>';
+  }
+  let logo = '';
+  if(tpl.logo && tpl.logo.url){
+    logo = '<div style="text-align:center;padding:12px 0;"><img src="'+tpl.logo.url+'" style="width:'+tpl.logo.size+'px;height:auto;border-radius:6px;"></div>';
+  }
+  return '<div style="background:#fff;border-radius:10px;overflow:hidden;border:1px solid #e5e5e5;font-family:'+font+';">'+logo+'<div style="background:'+hdr+';padding:24px;text-align:center;"><h1 style="color:'+hdrTxt+';font-size:20px;margin:0;font-weight:700;">'+(tpl.subject||'Subject')+'</h1></div><div style="padding:20px;">'+body+'</div></div>';
+}
+async function tplRefresh(){
+  let list = [];
+  if(window.fbLoadTemplates){
+    try { list = await window.fbLoadTemplates(); } catch(e){ list = []; }
+  }
+  if(!list.length){
+    list = (JSON.parse(localStorage.getItem('beelze_templates_cache')||'[]')).map((d,i)=>({id:'local_'+i, ...d}));
+  }
+  tplCached = list;
+  const wrap = document.getElementById('tplList');
+  if(!list.length){
+    wrap.innerHTML = '<div style="padding:30px;text-align:center;color:#bbb;font-size:0.84rem;background:#fafafa;border-radius:12px;border:1.5px dashed #e0e0e0;">No saved templates yet. Generate a Python script — it auto-saves here.</div>';
+    i(); return;
+  }
+  wrap.innerHTML = list.map((t,idx)=>{
+    const imgUrls = (t.images||[]).map(im=>im.url).concat((t.canvas||[]).filter(c=>c.type==='image').map(c=>c.url));
+    const imgRow = imgUrls.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">'+imgUrls.slice(0,6).map(u=>'<img src="'+u+'" style="width:42px;height:42px;object-fit:cover;border-radius:6px;border:1px solid #eee;">').join('')+'</div>' : '';
+    const recips = (t.recipients||'').split(/[\n,;]+/).filter(e=>e.includes('@')).length;
+    return `<div style="background:#fafafa;border:1.5px solid #e5e5ea;border-radius:14px;padding:14px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div style="font-size:0.88rem;font-weight:700;color:#111;">${t.name||'Untitled'}</div>
+        <div style="display:flex;gap:6px;">
+          <button onclick="tplLoad('${t.id}')" style="background:#000;color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:0.74rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:5px;"><i data-lucide="download" style="width:11px;height:11px;"></i> Load</button>
+          <button onclick="tplDelete('${t.id}')" style="background:#fff;color:#e74c3c;border:1.5px solid #fecaca;border-radius:8px;padding:7px 12px;font-size:0.74rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:5px;"><i data-lucide="trash-2" style="width:11px;height:11px;"></i></button>
+        </div>
+      </div>
+      <div style="background:#e5e7eb;padding:12px;border-radius:8px;">${tplPreviewHTML(t)}</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:0.7rem;color:#888;">
+        <span><i data-lucide="users" style="width:11px;height:11px;"></i> ${recips} recipients</span>
+        <span><i data-lucide="image" style="width:11px;height:11px;"></i> ${imgUrls.length} images</span>
+        <span><i data-lucide="mail" style="width:11px;height:11px;"></i> ${t.provider||'mailgun'}</span>
+      </div>
+      ${imgRow}
+      ${imgUrls.length?'<div style="margin-top:8px;font-size:0.68rem;color:#0284c7;word-break:break-all;">'+imgUrls.join(' · ')+'</div>':''}
+    </div>`;
+  }).join('');
+  i();
+}
+function tplFind(id){ return tplCached.find(t=>t.id===id); }
+function tplLoad(id){
+  const t = tplFind(id);
+  if(!t) return;
+  setVal('mgSubject', t.subject);
+  setVal('mgBody', t.body);
+  setVal('mgCtaUrl', t.ctaUrl);
+  setVal('mgCtaText', t.ctaText);
+  setVal('mgFromName', t.fromName);
+  setVal('mgFromEmail', t.fromEmail);
+  setVal('mgYourEmail', t.yourEmail);
+  setVal('mgEmailsPerHour', t.emailsPerHour);
+  setVal('footerMoyaLink', t.footerMoyaLink);
+  setVal('footerMoyaPhone', t.footerMoyaPhone);
+  setVal('footerMoyaText', t.footerMoyaText);
+  setVal('footerWhatsAppPhone', t.footerWhatsAppPhone);
+  setVal('footerWhatsAppText', t.footerWhatsAppText);
+  setVal('mgBatchMin', t.batchMin);
+  setVal('mgBatchMax', t.batchMax);
+  setVal('mgDelayMin', t.delayMin);
+  setVal('mgDelayMax', t.delayMax);
+  setVal('mgWaitAfterAll', t.waitAfterAll);
+  setVal('mgRecip', t.recipients);
+  setVal('smtpServer', t.smtp && t.smtp.server);
+  setVal('smtpPort', t.smtp && t.smtp.port);
+  setVal('smtpEmail', t.smtp && t.smtp.email);
+  setVal('smtpPassword', t.smtp && t.smtp.password);
+  if(t.provider){ setProvider(t.provider); }
+  if(t.footerType){ setFooterType(t.footerType, true); }
+  if(t.font){
+    const label = t.font.split(',')[0];
+    setEmailFont(t.font, label, true);
+  }
+  if(t.colors){ Object.assign(emailColors, t.colors); applyColor('header', emailColors.header); applyColor('button', emailColors.button); applyColor('headerText', emailColors.headerText); applyColor('btnText', emailColors.btnText); }
+  if(t.logo){ Object.assign(logoState, t.logo); if(logoState.url) logoShowPreview(); else document.getElementById('logoPreviewBox').style.display='none'; }
+  if(t.images){ mgImages = t.images.slice(); mgRenderGrid(); mgSaveImages(); }
+  if(t.accounts){ mgAccounts = t.accounts.slice(); mgSaveAccounts(); }
+  if(t.canvas){
+    canvasElements = t.canvas.slice();
+    canvasIdCounter = canvasElements.length;
+    canvasRebuildAll();
+    canvasSavePreviewData();
+  }
+  mgAutoSave();
+  closeTemplatesPanel();
+  setTimeout(()=>{ syncCanvasHeader(); syncCanvasBodyFromEditor(); syncCanvasFooter(); canvasSavePreviewData(); i(); }, 150);
+  accToast('Template loaded — change recipients and regenerate');
+}
+async function tplDelete(id){
+  if(id.startsWith('local_')){
+    let cache = JSON.parse(localStorage.getItem('beelze_templates_cache')||'[]');
+    cache.splice(parseInt(id.replace('local_','')), 1);
+    localStorage.setItem('beelze_templates_cache', JSON.stringify(cache));
+  } else if(window.fbDeleteTemplate){
+    try { await window.fbDeleteTemplate(id); } catch(e){}
+  }
+  tplRefresh();
+}
+
+
 
 
 // Trigger splash text animation
@@ -1852,6 +2324,8 @@ let dragOrigX = 0, dragOrigY = 0;
 let isResizing = false;
 let resizeTarget = null;
 let resizeStartW = 0, resizeStartH = 0;
+let dragMoved = false;        // true if the element actually moved during the drag
+let suppressClick = false;    // blocks the synthetic click that fires right after a drag
 
 function canvasSaveState() {
   canvasUndoStack.push(JSON.stringify(canvasElements));
@@ -2133,25 +2607,11 @@ function ctrlMoveRight() {
   var el = getSelectedCanvasElement();
   var canvas = document.getElementById('emailCanvas');
   if (!el || !canvas) return;
+  canvasSaveState();
   var curX = parseFloat(el.style.left) || 0;
   var elWidth = el.offsetWidth || 80;
   var maxX = Math.max(0, canvas.clientWidth - elWidth);
   var nextX = Math.min(maxX, curX + 12);
-  el.style.left = nextX + 'px';
-  updateCanvasElement(canvasSelectedId, { x: nextX });
-}
-
-function ctrlMoveRight() {
-  var el = getSelectedCanvasElement();
-  var canvas = document.getElementById('emailCanvas');
-  if (!el || !canvas) return;
-  canvasSaveState();
-
-  var curX = parseFloat(el.style.left) || 0;
-  var elWidth = el.offsetWidth || 80;
-  var maxX = Math.max(0, canvas.clientWidth - elWidth);
-  var nextX = Math.min(maxX, curX + 20);
-
   el.style.left = nextX + 'px';
   updateCanvasElement(canvasSelectedId, { x: nextX });
   canvasSavePreviewData();
@@ -2246,10 +2706,12 @@ document.addEventListener('mousemove', function(e) {
   if (isDragging && dragTarget) {
     const dx = e.clientX - dragStartX;
     const dy = e.clientY - dragStartY;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) dragMoved = true;
     dragTarget.style.left = (dragOrigX + dx) + 'px';
     dragTarget.style.top = (dragOrigY + dy) + 'px';
   }
   if (isResizing && resizeTarget) {
+    dragMoved = true;
     const dx = e.clientX - dragStartX;
     const dy = e.clientY - dragStartY;
     const newW = Math.max(30, resizeStartW + dx);
@@ -2272,6 +2734,7 @@ document.addEventListener('mouseup', function() {
     });
     canvasSaveState();
     canvasSavePreviewData();
+    if (dragMoved) { suppressClick = true; setTimeout(function(){ suppressClick = false; }, 350); }
   }
   if (isResizing && resizeTarget) {
     const id = resizeTarget.getAttribute('data-id');
@@ -2281,11 +2744,13 @@ document.addEventListener('mouseup', function() {
     });
     canvasSaveState();
     canvasSavePreviewData();
+    if (dragMoved) { suppressClick = true; setTimeout(function(){ suppressClick = false; }, 350); }
   }
   isDragging = false;
   dragTarget = null;
   isResizing = false;
   resizeTarget = null;
+  setTimeout(function(){ dragMoved = false; }, 50);
 });
 
 // ── TOUCH SUPPORT ──
@@ -2294,6 +2759,7 @@ document.addEventListener('touchmove', function(e) {
     const touch = e.touches[0];
     const dx = touch.clientX - dragStartX;
     const dy = touch.clientY - dragStartY;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) dragMoved = true;
     dragTarget.style.left = (dragOrigX + dx) + 'px';
     dragTarget.style.top = (dragOrigY + dy) + 'px';
     e.preventDefault();
@@ -2304,6 +2770,7 @@ document.addEventListener('touchmove', function(e) {
     const dy = touch.clientY - dragStartY;
     resizeTarget.style.width = Math.max(30, resizeStartW + dx) + 'px';
     resizeTarget.style.height = Math.max(30, resizeStartH + dy) + 'px';
+    dragMoved = true;
     e.preventDefault();
   }
 }, { passive: false });
@@ -2317,14 +2784,17 @@ document.addEventListener('touchend', function() {
     });
     canvasSaveState();
     canvasSavePreviewData();
+    if (dragMoved) { suppressClick = true; setTimeout(function(){ suppressClick = false; }, 400); }
   }
   if (isResizing && resizeTarget) {
     const id = resizeTarget.getAttribute('data-id');
     updateCanvasElement(id, { w: resizeTarget.offsetWidth, h: resizeTarget.offsetHeight });
     canvasSaveState();
     canvasSavePreviewData();
+    if (dragMoved) { suppressClick = true; setTimeout(function(){ suppressClick = false; }, 400); }
   }
   isDragging = false; dragTarget = null; isResizing = false; resizeTarget = null;
+  setTimeout(function(){ dragMoved = false; }, 50);
 });
 
 function updateCanvasElement(id, updates) {
@@ -2355,7 +2825,7 @@ function canvasRebuildAll() {
       el.textContent = ce.text || '';
       el.addEventListener('mousedown', canvasElementMouseDown);
       el.addEventListener('click', function(e) {
-        if (isDragging) return;
+        if (suppressClick || isDragging) { e.preventDefault(); e.stopPropagation(); return; }
         e.stopPropagation();
         el.contentEditable = 'true';
         el.classList.add('editing');
@@ -2390,10 +2860,12 @@ function canvasRebuildAll() {
       el.style.width = (ce.w || 250) + 'px';
       el.style.height = (ce.h || 'auto') !== 'auto' ? (ce.h || 180) + 'px' : 'auto';
       el.addEventListener('mousedown', canvasElementMouseDown);
-      el.addEventListener('click', function(e) { if (isDragging) return; e.stopPropagation(); editCanvasImage(ce.id); });
+      el.addEventListener('touchstart', function(e){ if (e.touches[0]){ dragStartX = e.touches[0].clientX; dragStartY = e.touches[0].clientY; } canvasElementMouseDown({ currentTarget: el, target: el, clientX: e.touches[0] ? e.touches[0].clientX : 0, clientY: e.touches[0] ? e.touches[0].clientY : 0, stopPropagation:function(){}, preventDefault:function(){}, target:{ classList:{ contains:function(){return false;} } } }); }, { passive:true });
+      el.addEventListener('click', function(e) { if (suppressClick || isDragging) { e.preventDefault(); e.stopPropagation(); return; } e.stopPropagation(); editCanvasImage(ce.id); });
       const img = document.createElement('img');
       img.src = ce.url;
       img.draggable = false;
+      img.style.pointerEvents = 'none';
       el.appendChild(img);
       canvas.appendChild(el);
       ce.el = el;
@@ -2619,11 +3091,13 @@ function placeImageOnCanvas(url) {
   el.style.left = x + 'px';
   el.style.top = y + 'px';
   el.style.width = w + 'px';
-  el.addEventListener('mousedown', canvasElementMouseDown);
-  el.addEventListener('click', function(e) { if (isDragging) return; e.stopPropagation(); editCanvasImage(id); });
+    el.addEventListener('mousedown', canvasElementMouseDown);
+  el.addEventListener('touchstart', function(e){ if (e.touches[0]){ dragStartX = e.touches[0].clientX; dragStartY = e.touches[0].clientY; } canvasElementMouseDown({ currentTarget: el, target: el, clientX: e.touches[0] ? e.touches[0].clientX : 0, clientY: e.touches[0] ? e.touches[0].clientY : 0, stopPropagation:function(){}, preventDefault:function(){}, target:{ classList:{ contains:function(){return false;} } } }); }, { passive:true });
+  el.addEventListener('click', function(e) { if (suppressClick || isDragging) { e.preventDefault(); e.stopPropagation(); return; } e.stopPropagation(); editCanvasImage(id); });
   const img = document.createElement('img');
   img.src = url;
   img.draggable = false;
+  img.style.pointerEvents = 'none';
   img.onload = function() {
     el.style.height = (w * img.naturalHeight / img.naturalWidth) + 'px';
     updateCanvasLayout();
@@ -3749,8 +4223,19 @@ function mgUpdateAccount(idx, field, value) {
   if (mgAccounts[idx]) {
     mgAccounts[idx][field] = value;
     localStorage.setItem('beelze_mgAccounts', JSON.stringify(mgAccounts));
+    // optional: push to Firestore accounts section so it shows in the manager
+    if (window.fbSaveAccount && (mgAccounts[idx].apiKey && mgAccounts[idx].domain)) {
+      window.fbSaveAccount({
+        section: 'mailgun',
+        sectionLabel: 'Mailgun API',
+        businessName: document.getElementById('mgFromName') ? document.getElementById('mgFromName').value : '',
+        apiKey: mgAccounts[idx].apiKey,
+        domain: mgAccounts[idx].domain
+      }).catch(function(){});
+    }
   }
 }
+
 
 function mgRenderAccounts() {
   const list = document.getElementById('mgAccountsList');
@@ -4132,6 +4617,10 @@ function openPythonPopup() {
   document.getElementById('pythonPopup').style.display = 'block';
   document.getElementById('pythonPopupOverlay').style.display = 'block';
   document.body.style.overflow = 'hidden';
+  // Auto-save this template to Firestore (and localStorage fallback) every time we generate
+  if (typeof tplSaveCurrent === 'function') {
+    tplSaveCurrent().catch(function(e){ console.warn('template save failed', e); });
+  }
   i();
 }
 function closePythonPopup() {
