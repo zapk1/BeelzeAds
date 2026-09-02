@@ -829,6 +829,9 @@ pre.code-box { color:#1e293b; background:#ffffff; font-family:'Courier New',mono
             <button id="provBtnSmtp" onclick="setProvider('smtp')" style="flex:1;padding:9px;border:none;border-radius:8px;background:transparent;color:#333;font-size:0.82rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;">
               <i data-lucide="mail" style="width:13px;height:13px;stroke-width:2.5;"></i> SMTP / Zoho
             </button>
+            <button id="provBtnResend" onclick="setProvider('resend')" style="flex:1;padding:9px;border:none;border-radius:8px;background:transparent;color:#333;font-size:0.82rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;">
+              <i data-lucide="send" style="width:13px;height:13px;stroke-width:2.5;"></i> Resend
+            </button>
           </div>
         </div>
 
@@ -842,6 +845,28 @@ pre.code-box { color:#1e293b; background:#ffffff; font-family:'Courier New',mono
             <i data-lucide="settings" style="width:15px;height:15px;stroke-width:2.5;"></i> Configure SMTP Settings
           </button>
           <div id="smtpSummary" style="font-size:0.72rem;color:#888;text-align:center;display:none;"></div>
+        </div>
+
+        <!-- RESEND SETTINGS (hidden until Resend selected) -->
+        <div id="resendSection" style="display:none;border:1.5px solid #e5e5ea;border-radius:12px;padding:14px;background:#fafafa;flex-direction:column;gap:10px;">
+          <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:9px 12px;display:flex;gap:7px;align-items:flex-start;">
+            <i data-lucide="info" style="width:12px;height:12px;color:#16a34a;flex-shrink:0;margin-top:2px;"></i>
+            <p style="font-size:0.72rem;color:#15803d;line-height:1.5;margin:0;">Resend sends via its HTTP API (no SMTP). Pick a saved account below to autofill, or paste your API key + verified From email.</p>
+          </div>
+          <div>
+            <label style="font-size:0.68rem;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:5px;">Saved Resend Accounts</label>
+            <select id="resendAccountSelect" onchange="resendPickAccount(this.value)" style="width:100%;padding:11px 14px;border:1.5px solid #e5e5ea;border-radius:10px;font-size:0.84rem;font-family:'Inter',sans-serif;outline:none;background:#fff;box-sizing:border-box;cursor:pointer;" onfocus="this.style.borderColor='#000'" onblur="this.style.borderColor='#e5e5ea'">
+              <option value="">— Pick a saved account —</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.68rem;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:5px;">Resend API Key</label>
+            <input id="resendApiKey" type="password" placeholder="re_xxxxxxxxxxxxxxxxxxxxxxxx" oninput="mgAutoSave()" style="width:100%;padding:11px 14px;border:1.5px solid #e5e5ea;border-radius:10px;font-size:0.84rem;font-family:'Courier New',monospace;outline:none;background:#fff;box-sizing:border-box;" onfocus="this.style.borderColor='#000'" onblur="this.style.borderColor='#e5e5ea'"/>
+          </div>
+          <div>
+            <label style="font-size:0.68rem;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:5px;">From Email (verified in Resend)</label>
+            <input id="resendFromEmail" placeholder="support@beelzechat.co.za" oninput="mgAutoSave()" style="width:100%;padding:11px 14px;border:1.5px solid #e5e5ea;border-radius:10px;font-size:0.84rem;font-family:'Courier New',monospace;outline:none;background:#fff;box-sizing:border-box;" onfocus="this.style.borderColor='#000'" onblur="this.style.borderColor='#e5e5ea'"/>
+          </div>
         </div>
 
         <!-- SHARED SENDER SETTINGS (same for all accounts) -->
@@ -1726,7 +1751,8 @@ const accSections = {
   mailgun:    { label:'Mailgun API',    fields:[['businessName','Business Name'],['apiKey','API Key'],['domain','Domain (mail.x.com)']] },
   smtp:       { label:'SMTP / App Password', fields:[['businessName','Business Name'],['smtpServer','SMTP Server'],['smtpPort','Port'],['smtpEmail','Email'],['smtpPassword','App Password']] },
   brevo:      { label:'Brevo API',      fields:[['businessName','Business Name'],['apiKey','API Key'],['senderEmail','Sender Email']] },
-  mailgunSmtp:{ label:'Mailgun SMTP',   fields:[['businessName','Business Name'],['smtpServer','SMTP Server'],['smtpPort','Port'],['smtpEmail','Email'],['smtpPassword','Password'],['domain','Domain']] }
+  mailgunSmtp:{ label:'Mailgun SMTP',   fields:[['businessName','Business Name'],['smtpServer','SMTP Server'],['smtpPort','Port'],['smtpEmail','Email'],['smtpPassword','Password'],['domain','Domain']] },
+  resend:     { label:'Resend API',     fields:[['businessName','Business Name'],['apiKey','API Key'],['fromEmail','From Email (support@beelzechat.co.za)']] }
 };
 let accCurrentSection = 'mailgun';
 let accCached = []; // local cache of saved accounts
@@ -1841,13 +1867,19 @@ function accApplyToFields(id){
     setVal('smtpEmail', a.smtpEmail);
     setVal('smtpPassword', a.smtpPassword);
     setProvider('smtp');
-  } else if(a.section === 'brevo'){
+    } else if(a.section === 'brevo'){
     // Brevo uses SMTP-style — map into smtp fields as a convenience
     setVal('smtpServer', 'smtp-relay.brevo.com');
     setVal('smtpPort', '587');
     setVal('smtpEmail', a.senderEmail);
     setVal('smtpPassword', a.apiKey);
     setProvider('smtp');
+    } else if(a.section === 'resend'){
+    // Resend uses its own API — fill the Resend fields and switch to Resend provider
+    setVal('resendApiKey', a.apiKey);
+    setVal('resendFromEmail', a.fromEmail);
+    setVal('mgYourEmail', a.fromEmail);
+    setProvider('resend');
   }
   setVal('mgFromName', a.businessName || '');
   mgAutoSave();
@@ -2228,7 +2260,7 @@ function closeMg() {
 }
 
 function mgAutoSave() {
-      ['mgKey','mgDomain','mgYourEmail','mgFromName','mgFromEmail','mgSubject','mgBody','mgRecip','mgCtaUrl','mgCtaText','footerMoyaLink','footerMoyaPhone','footerMoyaText','footerWhatsAppPhone','footerWhatsAppText','mgWaitAfterAll','mgBatchMin','mgBatchMax','mgDelayMin','mgDelayMax','mgEmailsPerHour','smtpServer','smtpPort','smtpEmail','smtpPassword'].forEach(id => {
+['mgKey','mgDomain','mgYourEmail','mgFromName','mgFromEmail','mgSubject','mgBody','mgRecip','mgCtaUrl','mgCtaText','footerMoyaLink','footerMoyaPhone','footerMoyaText','footerWhatsAppPhone','footerWhatsAppText','mgWaitAfterAll','mgBatchMin','mgBatchMax','mgDelayMin','mgDelayMax','mgEmailsPerHour','smtpServer','smtpPort','smtpEmail','smtpPassword','resendApiKey','resendFromEmail'].forEach(id => {
     const el = document.getElementById(id);
     if (el) localStorage.setItem('beelze_' + id, el.value);
   });
@@ -3622,6 +3654,157 @@ print(f"{'='*60}")
     return;
   }
 
+  // ── RESEND CODE GENERATION (Resend HTTP API) ──
+  if (mgProvider === 'resend') {
+    const resendKey = document.getElementById('resendApiKey') ? (document.getElementById('resendApiKey').value.trim() || 're_YOUR_API_KEY') : 're_YOUR_API_KEY';
+    const resendFrom = document.getElementById('resendFromEmail') ? (document.getElementById('resendFromEmail').value.trim() || 'support@beelzechat.co.za') : 'support@beelzechat.co.za';
+    const fromNameR = document.getElementById('mgFromName') ? (document.getElementById('mgFromName').value.trim() || 'BeelzeChat') : 'BeelzeChat';
+
+    const resendCode = `import requests
+import random
+import time
+
+# ═══════════════════════════════════════════════════════════
+# RESEND API EMAIL SENDER (https://api.resend.com/emails)
+# ═══════════════════════════════════════════════════════════
+
+# ── RESEND SETTINGS ──
+RESEND_API_KEY = "${resendKey}"
+FROM_EMAIL = "${resendFrom}"
+FROM_NAME = "${fromNameR}"
+EMAILS_PER_HOUR = ${emailsPerHour}
+
+html_template = """${emailHtmlPy}"""
+
+recipients = ${recipsPy}
+
+total_emails = len(recipients)
+print(f"{'='*60}")
+print(f"BEELZEADS — RESEND SENDER")
+print(f"{'='*60}")
+print(f"From: {FROM_NAME} <{FROM_EMAIL}>")
+print(f"Total recipients: {total_emails}")
+print(f"Emails per hour: {EMAILS_PER_HOUR}")
+print(f"Batch size: ${batchMin}-${batchMax} random")
+print(f"Delay between batches: ${delayMin}-${delayMax}s random")
+print(f"Mandatory wait after full round: ${waitAfterAll} minutes")
+print(f"{'='*60}")
+
+# ── RESUME FROM CRASH ──
+try:
+    with open("beelzeads_progress.txt", "r") as pf:
+        saved_index = int(pf.read().strip())
+        if 0 < saved_index < total_emails:
+            print(f"♻️  Resuming from saved position: email #{saved_index + 1}")
+            email_index = saved_index
+        else:
+            email_index = 0
+except FileNotFoundError:
+    email_index = 0
+
+total_sent = 0
+hour_round = 0
+no_progress_rounds = 0
+
+while email_index < total_emails:
+    hour_round += 1
+    round_start_index = email_index
+    print(f"\\n{'━'*60}")
+    print(f"⏰ ROUND {hour_round} — Starting at email #{email_index + 1}")
+    print(f"{'━'*60}")
+
+    emails_this_round = 0
+    acc_batch_num = 0
+
+    while emails_this_round < EMAILS_PER_HOUR and email_index < total_emails:
+        batch_size = random.randint(${batchMin}, ${batchMax})
+        remaining_for_hour = EMAILS_PER_HOUR - emails_this_round
+        remaining_total = total_emails - email_index
+        batch_size = min(batch_size, remaining_for_hour, remaining_total)
+        if batch_size <= 0:
+            break
+
+        batch = recipients[email_index:email_index + batch_size]
+        acc_batch_num += 1
+
+        print(f"   Batch {acc_batch_num}: Sending {len(batch)} emails (#{email_index + 1} to #{email_index + len(batch)})...")
+
+        try:
+            response = requests.post(
+                "https://api.resend.com/emails",
+                headers={
+                    "Authorization": "Bearer " + RESEND_API_KEY,
+                    "Content-Type": "application/json"
+                },
+                json={
+                    "from": f"{FROM_NAME} <{FROM_EMAIL}>",
+                    "to": batch,
+                    "subject": "${subject}",
+                    "html": html_template
+                },
+                timeout=30
+            )
+            status = response.status_code
+        except Exception as conn_err:
+            print(f"     ⚠️  Connection error: {conn_err}")
+            print(f"     🔄 Will retry after mandatory wait...")
+            break
+
+        if status == 200:
+            try:
+                result = response.json()
+                print(f"     ✅ Status: {status} — Queued (id: {result.get('id','unknown')})")
+            except Exception:
+                print(f"     ✅ Status: {status} — Queued")
+            emails_this_round += len(batch)
+            total_sent += len(batch)
+            email_index += batch_size
+            with open("beelzeads_progress.txt", "w") as pf:
+                pf.write(str(email_index))
+        else:
+            try:
+                err_text = response.text[:500]
+            except Exception:
+                err_text = "unknown error"
+            print(f"     ❌ ERROR {status}: {err_text}")
+            print(f"     🔄 Will retry after mandatory wait...")
+            break
+
+        if emails_this_round < EMAILS_PER_HOUR and email_index < total_emails:
+            delay = random.randint(${delayMin}, ${delayMax})
+            print(f"     ⏳ Waiting {delay}s before next batch...")
+            time.sleep(delay)
+
+    print(f"   Round {hour_round} done: sent {emails_this_round} emails")
+
+    progress_this_round = email_index - round_start_index
+    if email_index < total_emails:
+        if progress_this_round == 0:
+            no_progress_rounds += 1
+            print(f"\\n⚠️  NO PROGRESS in round {hour_round}!")
+            if no_progress_rounds >= 3:
+                print(f"\\n🛑 STOPPING — 3 rounds with no progress. Check Resend API key.")
+                break
+        else:
+            no_progress_rounds = 0
+
+        mandatory_wait = ${waitAfterAll} * 60
+        print(f"\\n⏰ Round {hour_round} complete.")
+        print(f"   Sent so far: {total_sent}/{total_emails}")
+        print(f"   Remaining: {total_emails - email_index}")
+        print(f"   🔒 MANDATORY WAIT: ${waitAfterAll} minutes before next round...")
+        time.sleep(mandatory_wait)
+
+print(f"\\n{'='*60}")
+print(f"✅ ALL DONE!")
+print(f"   Total sent: {total_sent}/{total_emails}")
+print(f"{'='*60}")
+`;
+    const elR = document.getElementById('mgCode');
+    if (elR) elR.textContent = resendCode;
+    return;
+  }
+
   const code = `import requests
 import random
 import time
@@ -4282,22 +4465,53 @@ function setProvider(p) {
   mgProvider = p;
   var bM = document.getElementById('provBtnMailgun');
   var bS = document.getElementById('provBtnSmtp');
+  var bR = document.getElementById('provBtnResend');
   var secM = document.getElementById('mailgunSection');
   var secS = document.getElementById('smtpSection');
+  var secR = document.getElementById('resendSection');
+  if(bM){ bM.style.background='transparent'; bM.style.color='#333'; }
+  if(bS){ bS.style.background='transparent'; bS.style.color='#333'; }
+  if(bR){ bR.style.background='transparent'; bR.style.color='#333'; }
+  if(secM) secM.style.display='none';
+  if(secS) secS.style.display='none';
+  if(secR) secR.style.display='none';
   if (p === 'smtp') {
-    bM.style.background='transparent'; bM.style.color='#333';
-    bS.style.background='#000'; bS.style.color='#fff';
-    if(secM) secM.style.display='none';
+    if(bS){ bS.style.background='#000'; bS.style.color='#fff'; }
     if(secS) secS.style.display='flex';
     updateSmtpSummary();
+  } else if (p === 'resend') {
+    if(bR){ bR.style.background='#000'; bR.style.color='#fff'; }
+    if(secR) secR.style.display='flex';
+    resendPopulateAccounts();
   } else {
-    bM.style.background='#000'; bM.style.color='#fff';
-    bS.style.background='transparent'; bS.style.color='#333';
+    if(bM){ bM.style.background='#000'; bM.style.color='#fff'; }
     if(secM) secM.style.display='block';
-    if(secS) secS.style.display='none';
   }
   localStorage.setItem('beelze_provider', p);
   i();
+}
+
+// ── Resend: fill the saved-accounts dropdown from the Accounts Manager ──
+function resendPopulateAccounts(){
+  var sel = document.getElementById('resendAccountSelect');
+  if(!sel) return;
+  var list = (typeof accCached !== 'undefined' && accCached.length) ? accCached : (function(){ try { return JSON.parse(localStorage.getItem('beelze_accounts_cache')||'[]'); } catch(e){ return []; } })();
+  var saved = list.filter(function(a){ return a.section === 'resend'; });
+  sel.innerHTML = '<option value="">— Pick a saved account —</option>' + saved.map(function(a, i){
+    return '<option value="'+i+'">'+(a.businessName || a.fromEmail || 'Resend account')+'</option>';
+  }).join('');
+}
+function resendPickAccount(idx){
+  if(idx === '' || idx === null) return;
+  var list = (typeof accCached !== 'undefined' && accCached.length) ? accCached : (function(){ try { return JSON.parse(localStorage.getItem('beelze_accounts_cache')||'[]'); } catch(e){ return []; } })();
+  var saved = list.filter(function(a){ return a.section === 'resend'; });
+  var a = saved[parseInt(idx)];
+  if(!a) return;
+  setVal('resendApiKey', a.apiKey);
+  setVal('resendFromEmail', a.fromEmail);
+  setVal('mgFromName', a.businessName || '');
+  setVal('mgYourEmail', a.fromEmail);
+  mgAutoSave();
 }
 
 function openSmtpPopup() {
