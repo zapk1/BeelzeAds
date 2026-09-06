@@ -1123,7 +1123,7 @@ pre.code-box { color:#1e293b; background:#ffffff; font-family:'Courier New',mono
             <button onclick="document.getElementById('mgImgFile').click()" style="background:#fafafa;border:1.5px solid #e0e0e0;border-radius:11px;padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;font-family:'Inter',sans-serif;transition:border-color 0.15s;" onmouseenter="this.style.borderColor='#000'" onmouseleave="this.style.borderColor='#e0e0e0'">
               <i data-lucide="upload-cloud" style="width:22px;height:22px;color:#000;stroke-width:2.5;"></i>
               <span style="font-size:0.78rem;font-weight:700;color:#111;">Upload Photo</span>
-              <span style="font-size:0.67rem;color:#aaa;">Auto-hosted ImgBB</span>
+              <span style="font-size:0.67rem;color:#aaa;">Auto-hosted Cloudflare R2</span>
               <input type="file" id="mgImgFile" accept="image/*" multiple style="display:none" onchange="mgUploadImgs(this.files)"/>
             </button>
             <button onclick="mgToggleUrlBox()" style="background:#fafafa;border:1.5px solid #e0e0e0;border-radius:11px;padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;font-family:'Inter',sans-serif;transition:border-color 0.15s;" onmouseenter="this.style.borderColor='#000'" onmouseleave="this.style.borderColor='#e0e0e0'">
@@ -1134,7 +1134,7 @@ pre.code-box { color:#1e293b; background:#ffffff; font-family:'Courier New',mono
           </div>
           <div id="mgUrlBox" style="display:none;margin-bottom:12px;">
             <div style="display:flex;gap:8px;">
-              <input id="mgUrlInput" placeholder="https://i.ibb.co/yourimage.jpg" style="flex:1;padding:10px 14px;border:1.5px solid #e5e5ea;border-radius:10px;font-size:0.82rem;font-family:'Inter',sans-serif;outline:none;" onfocus="this.style.borderColor='#000'" onblur="this.style.borderColor='#e5e5ea'"/>
+<input id="mgUrlInput" placeholder="https://pub-730c026431a641358f01194bd545a5f4.r2.dev/yourimage.jpg" style="flex:1; padding:10px 14px;border:1.5px solid #e5e5ea;border-radius:10px;font-size:0.82rem;font-family:'Inter',sans-serif;outline:none;" onfocus="this.style.borderColor='#000'" onblur="this.style.borderColor='#e5e5ea'"/>
               <button onclick="mgAddUrl()" style="background:#000;color:#fff;border:none;border-radius:10px;padding:10px 16px;cursor:pointer;font-size:0.82rem;font-weight:700;font-family:'Inter',sans-serif;white-space:nowrap;">Add</button>
             </div>
           </div>
@@ -1744,6 +1744,61 @@ You received this because you opted in.</textarea>
 
 function i(){ if(typeof lucide!=='undefined') lucide.createIcons(); }
 
+// ===== Cloudflare R2 Storage (same worker + bucket as BeelzeChat) =====
+const R2_WORKER_URL = 'https://beelzechat-storage-worker.white-mouse-5467.workers.dev';
+const R2_PUBLIC_BUCKET_URL = 'https://pub-730c026431a641358f01194bd545a5f4.r2.dev';
+
+// ===== Compress image to under 500KB before upload =====
+async function compressImage(file) {
+  if (!file.type.startsWith('image/')) return file;
+  try {
+    const img = await createImageBitmap(file);
+    const maxW = 1600;
+    let scale = Math.min(1, maxW / img.width);
+    let w = Math.round(img.width * scale);
+    let h = Math.round(img.height * scale);
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, w, h);
+    let quality = 0.85;
+    let blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', quality));
+    while (blob.size > 500 * 1024 && quality > 0.4) {
+      quality -= 0.1;
+      blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', quality));
+    }
+    while (blob.size > 500 * 1024 && w > 400) {
+      w = Math.round(w * 0.8); h = Math.round(h * 0.8);
+      const c2 = document.createElement('canvas');
+      c2.width = w; c2.height = h;
+      const cx2 = c2.getContext('2d');
+      cx2.drawImage(img, 0, 0, w, h);
+      blob = await new Promise(r => c2.toBlob(r, 'image/jpeg', quality));
+    }
+    return new File([blob], file.name.replace(/\.[^.]+$/, '.jpg'), { type: 'image/jpeg' });
+  } catch (e) {
+    return file;
+  }
+}
+
+// ===== Upload to Cloudflare R2 (returns full public URL) =====
+async function uploadToR2(file) {
+  try {
+    const compressed = await compressImage(file);
+    const fd = new FormData();
+    fd.append('file', compressed);
+    const res = await fetch(R2_WORKER_URL, { method: 'POST', body: fd });
+    if (!res.ok) { console.error('R2 upload failed: server error ' + res.status); return null; }
+    const data = await res.json();
+    if (data.key) {
+      return R2_PUBLIC_BUCKET_URL.replace(/\/+$/, '') + '/' + data.key;
+    }
+    console.error('R2 upload failed: no file key returned');
+    return null;
+  } catch (e) { console.error('R2 upload error:', e.message); return null; }
+}
+
+
 // ════════════════════════════════════════════════
 // ACCOUNTS MANAGER — Firestore + localStorage fallback
 // ════════════════════════════════════════════════
@@ -2309,10 +2364,8 @@ async function mgUploadImgs(files) {
   const status = document.getElementById('mgUploadStatus');
   status.style.display = 'flex';
   for (const file of files) {
-    const form = new FormData(); form.append('image', file);
-    const res  = await fetch('https://api.imgbb.com/1/upload?key=7582cc8e40651016b8391c34b4216727', { method:'POST', body:form });
-    const data = await res.json();
-    if (data.success) { mgImages.push({ name: file.name, url: data.data.url }); mgRenderGrid(); mgSaveImages(); }
+    const url = await uploadToR2(file);
+    if (url) { mgImages.push({ name: file.name, url }); mgRenderGrid(); mgSaveImages(); }
   }
   status.style.display = 'none';
   document.getElementById('mgImgFile').value = '';
@@ -3092,12 +3145,10 @@ function closeImgPopup() {
 
 async function canvasUploadImg(file) {
   if (!file) return;
-  const form = new FormData(); form.append('image', file);
-  const res = await fetch('https://api.imgbb.com/1/upload?key=7582cc8e40651016b8391c34b4216727', { method:'POST', body:form });
-  const data = await res.json();
-  if (data.success) {
-    canvasPendingImgUrl = data.data.url;
-    placeImageOnCanvas(data.data.url);
+  const url = await uploadToR2(file);
+  if (url) {
+    canvasPendingImgUrl = url;
+    placeImageOnCanvas(url);
     closeImgPopup();
   }
 }
@@ -4699,10 +4750,8 @@ let logoState = { url:'', size:100, position:'above-title' };
 
 async function logoUploadFile(file) {
   if (!file) return;
-  const form = new FormData(); form.append('image', file);
-  const res = await fetch('https://api.imgbb.com/1/upload?key=7582cc8e40651016b8391c34b4216727', { method:'POST', body:form });
-  const data = await res.json();
-  if (data.success) { logoState.url = data.data.url; logoShowPreview(); mgUpdatePreview(); }
+  const url = await uploadToR2(file);
+  if (url) { logoState.url = url; logoShowPreview(); mgUpdatePreview(); }
 }
 function logoAddUrl() {
   const url = document.getElementById('logoUrlInput').value.trim();
