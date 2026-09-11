@@ -569,6 +569,10 @@ pre.code-box { color:#1e293b; background:#ffffff; font-family:'Courier New',mono
       <button onclick="openTemplatesPanel()" id="topTemplatesBtn" style="width:36px;height:36px;border-radius:50%;background:#fff;border:none;box-shadow:0 1px 6px rgba(0,0,0,0.1);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;" title="Saved Templates">
         <i data-lucide="layout-template" style="width:16px;height:16px;color:#6366f1;"></i>
       </button>
+      <button onclick="openScriptsPanel()" id="topScriptsBtn" style="width:36px;height:36px;border-radius:50%;background:#fff;border:none;box-shadow:0 1px 6px rgba(0,0,0,0.1);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;position:relative;" title="My Python Scripts">
+        <i data-lucide="file-code-2" style="width:16px;height:16px;color:#3776AB;stroke-width:2.5;"></i>
+        <span style="position:absolute;top:7px;right:7px;width:6px;height:6px;background:#FFD43B;border-radius:50%;border:1.5px solid #fff;"></span>
+      </button>
       <button onclick="openAccountsPanel()" id="topProfileBtn" style="width:36px;height:36px;border-radius:50%;background:#fff;border:none;box-shadow:0 1px 6px rgba(0,0,0,0.1);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;" title="Accounts Manager">
         <i data-lucide="user-cog" style="width:16px;height:16px;color:#111;"></i>
       </button>
@@ -666,6 +670,44 @@ pre.code-box { color:#1e293b; background:#ffffff; font-family:'Courier New',mono
   </div>
 
  
+
+  <!-- ════════ MY PYTHON SCRIPTS PANEL ════════ -->
+  <div id="scriptsOverlay" onclick="closeScriptsPanel()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:299;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);"></div>
+  <div id="scriptsPanel" style="display:none;position:fixed;inset:0;z-index:300;background:#f8f9fa;overflow-y:auto;animation:slideUp 0.35s cubic-bezier(0.34,1.56,0.64,1);padding:10px 10px 0;">
+    <div style="background:#3776AB;color:#fff;padding:0 20px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:10px;z-index:10;border:1px solid #2a5a85;border-radius:18px;box-shadow:0 4px 14px rgba(55,118,171,0.25);">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="width:32px;height:32px;background:#FFD43B;border-radius:8px;display:flex;align-items:center;justify-content:center;">
+          <i data-lucide="file-code-2" style="width:18px;height:18px;color:#3776AB;stroke-width:2.5;"></i>
+        </div>
+        <div>
+          <div style="font-size:0.95rem;font-weight:700;display:flex;align-items:center;gap:7px;">
+            My Python Scripts
+            <span style="font-size:0.65rem;background:rgba(255,255,255,0.2);color:#fff;padding:2px 6px;border-radius:4px;">Saved</span>
+          </div>
+          <div style="font-size:0.7rem;color:rgba(255,255,255,0.8);margin-top:1px;">Paste · Save · Copy · Reuse</div>
+        </div>
+      </div>
+      <button onclick="closeScriptsPanel()" style="background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;font-size:0.82rem;font-weight:600;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:6px;">
+        <i data-lucide="x" style="width:13px;height:13px;"></i> Close
+      </button>
+    </div>
+    <div style="padding:20px 16px 60px;">
+      <div style="background:#fff;border:1px solid #e0e0e0;border-radius:12px;overflow:hidden;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+        <div style="padding:14px 16px;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;gap:8px;">
+          <i data-lucide="plus-circle" style="width:16px;height:16px;color:#3776AB;"></i>
+          <span style="font-weight:700;font-size:0.88rem;">Save a New Script</span>
+        </div>
+        <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+          <input id="scrName" placeholder="Script name (e.g. Campaign — January)" style="width:100%;padding:11px 14px;border:1.5px solid #e5e5ea;border-radius:10px;font-size:0.86rem;font-family:'Inter',sans-serif;outline:none;background:#fff;box-sizing:border-box;" onfocus="this.style.borderColor='#3776AB'" onblur="this.style.borderColor='#e5e5ea'"/>
+          <textarea id="scrCode" spellcheck="false" placeholder="Paste your Python code here..." style="width:100%;min-height:220px;padding:14px 16px;font-family:'Courier New',monospace;font-size:0.8rem;line-height:1.7;background:#fafafa;color:#0a0a0a;border:1.5px solid #e5e5ea;border-radius:10px;outline:none;resize:vertical;box-sizing:border-box;" onfocus="this.style.borderColor='#3776AB';this.style.background='#fff'" onblur="this.style.borderColor='#e5e5ea';this.style.background='#fafafa'"></textarea>
+          <button onclick="scrSave()" style="background:#3776AB;color:#fff;border:none;border-radius:10px;padding:12px;font-size:0.86rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;justify-content:center;gap:7px;">
+            <i data-lucide="save" style="width:15px;height:15px;stroke-width:2.5;"></i> Save to Firestore
+          </button>
+        </div>
+      </div>
+      <div id="scrList" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+  </div>
 
   <!-- ════════ MAIL FILTER PANEL ════════ -->
   <!-- Trigger button — add this inside .topbar-right div -->
@@ -1744,8 +1786,24 @@ You received this because you opted in.</textarea>
   window.fbDeleteTemplate = async function(id){
     await deleteDoc(doc(fbDb, 'beelze_templates', id));
   };
-  window.fbLoadTemplates = async function(){
+    window.fbLoadTemplates = async function(){
     const snap = await getDocs(collection(fbDb, 'beelze_templates'));
+    return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  };
+
+  // ── PYTHON SCRIPTS (Firestore) ──
+  window.fbSaveScript = async function(script){
+    const ref = await addDoc(collection(fbDb, 'beelze_scripts'), {
+      ...script,
+      created: new Date().toISOString()
+    });
+    return ref.id;
+  };
+  window.fbDeleteScript = async function(id){
+    await deleteDoc(doc(fbDb, 'beelze_scripts', id));
+  };
+  window.fbLoadScripts = async function(){
+    const snap = await getDocs(collection(fbDb, 'beelze_scripts'));
     return snap.docs.map(d => ({ id: d.id, ...d.data() }));
   };
   
@@ -4875,6 +4933,127 @@ function pyPopupCopy() {
   i();
   setTimeout(()=>{ btn.innerHTML='<i data-lucide="copy" style="width:13px;height:13px;"></i> Copy'; btn.style.background='#f5f5f5'; btn.style.color='#333'; btn.style.borderColor='#e0e0e0'; i(); },2500);
 }
+
+// ─── MY PYTHON SCRIPTS PANEL ───
+let scrCached = [];
+function openScriptsPanel(){
+  document.getElementById('scriptsOverlay').style.display='block';
+  document.getElementById('scriptsPanel').style.display='block';
+  document.body.style.overflow='hidden';
+  scrRefresh();
+  i();
+}
+function closeScriptsPanel(){
+  document.getElementById('scriptsOverlay').style.display='none';
+  document.getElementById('scriptsPanel').style.display='none';
+  document.body.style.overflow='';
+}
+async function scrSave(){
+  const name = document.getElementById('scrName').value.trim();
+  const code = document.getElementById('scrCode').value;
+  if(!name){ accToast('Enter a script name'); return; }
+  if(!code.trim()){ accToast('Paste some code first'); return; }
+  const btn = event.target.closest('button');
+  if(btn){ btn.innerHTML='<i data-lucide="loader-2" style="width:15px;height:15px;animation:spin 0.8s linear infinite;"></i> Saving...'; i(); }
+  try {
+    let cache = JSON.parse(localStorage.getItem('beelze_scripts_cache')||'[]');
+    cache.unshift({ name, code, created:new Date().toISOString() });
+    if(cache.length > 50) cache = cache.slice(0,50);
+    localStorage.setItem('beelze_scripts_cache', JSON.stringify(cache));
+    if(window.fbSaveScript){
+      await window.fbSaveScript({ name, code });
+    }
+    document.getElementById('scrName').value='';
+    document.getElementById('scrCode').value='';
+    accToast('Script saved!');
+    await scrRefresh();
+  } catch(e){
+    console.warn('script save failed', e);
+    accToast('Saved locally (Firestore failed)');
+    await scrRefresh();
+  }
+  if(btn){ btn.innerHTML='<i data-lucide="save" style="width:15px;height:15px;stroke-width:2.5;"></i> Save to Firestore'; i(); }
+}
+async function scrRefresh(){
+  let list = [];
+  if(window.fbLoadScripts){
+    try { list = await window.fbLoadScripts(); } catch(e){ list = []; }
+  }
+  if(!list.length){
+    list = (JSON.parse(localStorage.getItem('beelze_scripts_cache')||'[]')).map((d,i)=>({id:'local_'+i, ...d}));
+  }
+  list.sort((a,b)=> (b.created||'').localeCompare(a.created||''));
+  scrCached = list;
+  const wrap = document.getElementById('scrList');
+  if(!list.length){
+    wrap.innerHTML = '<div style="padding:30px;text-align:center;color:#bbb;font-size:0.84rem;background:#fafafa;border-radius:12px;border:1.5px dashed #e0e0e0;">No saved scripts yet. Paste your Python code above and tap Save.</div>';
+    i(); return;
+  }
+  wrap.innerHTML = list.map((s,idx)=>{
+    const date = s.created ? new Date(s.created).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}) : '';
+    const lines = (s.code||'').split('\n').length;
+    return `<div style="background:#fff;border:1px solid #e0e0e0;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+      <div style="padding:14px 16px;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;">
+          <div style="width:30px;height:30px;background:#dbeafe;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <i data-lucide="file-code-2" style="width:15px;height:15px;color:#3776AB;"></i>
+          </div>
+          <div style="min-width:0;">
+            <div style="font-weight:700;font-size:0.86rem;color:#111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${(s.name||'Untitled').replace(/</g,'&lt;')}</div>
+            <div style="font-size:0.68rem;color:#999;">${date} · ${lines} lines</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button onclick="scrToggleView(${idx})" id="scrViewBtn_${idx}" style="background:#f5f5f5;color:#333;border:1.5px solid #e0e0e0;border-radius:8px;padding:7px 12px;font-size:0.76rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:5px;">
+            <i data-lucide="eye" style="width:12px;height:12px;"></i> View
+          </button>
+          <button onclick="scrCopy(${idx})" style="background:#3776AB;color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:0.76rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:5px;">
+            <i data-lucide="copy" style="width:12px;height:12px;"></i> Copy
+          </button>
+          <button onclick="scrDelete('${s.id}')" style="background:#fff;color:#e74c3c;border:1.5px solid #fecaca;border-radius:8px;padding:7px 10px;font-size:0.76rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:5px;">
+            <i data-lucide="trash-2" style="width:12px;height:12px;"></i>
+          </button>
+        </div>
+      </div>
+      <div id="scrCodeBox_${idx}" style="max-height:0;overflow:hidden;transition:max-height 0.3s ease;">
+        <pre style="margin:0;padding:14px 16px;background:#0d1117;color:#c9d1d9;font-family:'Courier New',monospace;font-size:0.74rem;line-height:1.7;white-space:pre;overflow-x:auto;">${(s.code||'').replace(/</g,'&lt;')}</pre>
+      </div>
+    </div>`;
+  }).join('');
+  i();
+}
+function scrToggleView(idx){
+  const box = document.getElementById('scrCodeBox_'+idx);
+  const btn = document.getElementById('scrViewBtn_'+idx);
+  if(!box) return;
+  const isOpen = box.style.maxHeight && box.style.maxHeight !== '0px';
+  if(isOpen){
+    box.style.maxHeight = '0px';
+    btn.innerHTML = '<i data-lucide="eye" style="width:12px;height:12px;"></i> View';
+  } else {
+    box.style.maxHeight = '600px';
+    btn.innerHTML = '<i data-lucide="eye-off" style="width:12px;height:12px;"></i> Hide';
+  }
+  i();
+}
+function scrCopy(idx){
+  const s = scrCached[idx];
+  if(!s) return;
+  navigator.clipboard.writeText(s.code||'');
+  accToast('Code copied to clipboard!');
+}
+async function scrDelete(id){
+  if(id.startsWith('local_')){
+    let cache = JSON.parse(localStorage.getItem('beelze_scripts_cache')||'[]');
+    cache.splice(parseInt(id.replace('local_','')), 1);
+    localStorage.setItem('beelze_scripts_cache', JSON.stringify(cache));
+  } else if(window.fbDeleteScript){
+    try { await window.fbDeleteScript(id); } catch(e){}
+  }
+  accToast('Script deleted');
+  await scrRefresh();
+}
+
 
 // ─── APPLY EDITOR CHANGES TO CANVAS ───
 function applyEditorToCanvas() {
