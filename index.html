@@ -3707,14 +3707,17 @@ while email_index < total_emails:
 
     print(f"   Round {hour_round} done: sent {emails_this_round} emails")
 
-    progress_this_round = email_index - round_start_index
+        progress_this_round = email_index - round_start_index
     if email_index < total_emails:
         if progress_this_round == 0:
             no_progress_rounds += 1
             print(f"\\n⚠️  NO PROGRESS in round {hour_round}!")
             if no_progress_rounds >= 3:
-                print(f"\\n🛑 STOPPING — 3 rounds with no progress. Check SMTP credentials.")
-                break
+                print(f"\\n⚠️  3 no-progress rounds — FORCING ahead by 50 emails to skip bad block...")
+                email_index = min(email_index + 50, total_emails)
+                with open("beelzeads_progress.txt", "w") as pf:
+                    pf.write(str(email_index))
+                no_progress_rounds = 0
         else:
             no_progress_rounds = 0
 
@@ -3913,26 +3916,8 @@ while email_index < total_emails:
     print(f"   Round {hour_round} done: sent {emails_this_round} emails")
 
     progress_this_round = email_index - round_start_index
-progress_this_round = email_index - round_start_index
     if email_index < total_emails:
         if progress_this_round == 0:
-            no_progress_rounds += 1
-            print(f"\n⚠️  NO PROGRESS in round {hour_round}!")
-            if no_progress_rounds >= 3:
-                print(f"\n⚠️  3 no-progress rounds — FORCING ahead by 50 emails to skip bad block...")
-                email_index = min(email_index + 50, total_emails)
-                with open("beelzeads_progress.txt", "w") as pf:
-                    pf.write(str(email_index))
-                no_progress_rounds = 0
-        else:
-            no_progress_rounds = 0
-
-        mandatory_wait = 1 * 60
-        print(f"\n⏰ Round {hour_round} complete.")
-        print(f"   Sent so far: {total_sent}/{total_emails}")
-        print(f"   Remaining: {total_emails - email_index}")
-        print(f"   🔒 MANDATORY WAIT: 1 minutes before next round...")
-        time.sleep(mandatory_wait)
             no_progress_rounds += 1
             print(f"\\n⚠️  NO PROGRESS in round {hour_round}!")
             if no_progress_rounds >= 3:
