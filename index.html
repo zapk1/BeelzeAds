@@ -2206,12 +2206,22 @@ function fUpdateCount() {
   i();
 }
 
+function fIsValidEmail(e){
+  if(!e || typeof e !== 'string') return false;
+  e = e.trim().toLowerCase();
+  if(!e || e.indexOf(' ') !== -1 || e.indexOf('..') !== -1) return false;
+  if(e[0] === '.' || e[0] === '-' || e[0] === '_') return false;
+  if(!/^[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,6}$/.test(e)) return false;
+  var tld = e.split('.').pop();
+  if(tld === 'watch' || tld === 'read') return false;
+  return true;
+}
 function fFilter() {
   const raw = document.getElementById('fInputEmails').value.trim();
   if(!raw) { fToast('Paste some emails first','alert-circle'); return; }
   const parts = raw.split(/[\n,]+/).map(e=>e.trim().toLowerCase()).filter(e=>e.length>0);
   let valid=[], invalid=0;
-  parts.forEach(e=>{ /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) ? valid.push(e) : invalid++; });
+  parts.forEach(e=>{ fIsValidEmail(e) ? valid.push(e) : invalid++; });
   const total=parts.length, seen={}, unique=[], dupeMap={};
   let dupeCount=0;
   valid.forEach(e=>{ if(seen[e]){ seen[e]++; dupeMap[e]=seen[e]; dupeCount++; } else { seen[e]=1; unique.push(e); } });
@@ -3749,6 +3759,28 @@ html_template = """${emailHtmlPy}"""
 
 recipients = ${recipsPy}
 
+# ── EMAIL VALIDATION — clean list before sending ──
+import re
+EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$")
+def is_valid_email(e):
+    if not e or not isinstance(e, str): return False
+    e = e.strip().lower()
+    if " " in e or ".." in e: return False
+    if e[0] in ".-_": return False
+    return bool(EMAIL_RE.match(e))
+
+raw_count = len(recipients)
+recipients = [e.strip().lower() for e in recipients if isinstance(e, str)]
+recipients = [e for e in recipients if is_valid_email(e)]
+_seen = set(); _clean = []
+for e in recipients:
+    if e not in _seen:
+        _seen.add(e); _clean.append(e)
+recipients = _clean
+removed = raw_count - len(recipients)
+if removed > 0:
+    print(f"🧹 Filtered out {removed} invalid/duplicate emails. {len(recipients)} valid remaining.")
+
 total_emails = len(recipients)
 print(f"{'='*60}")
 print(f"BEELZEADS — RESEND SENDER")
@@ -3838,8 +3870,40 @@ while email_index < total_emails:
             except Exception:
                 err_text = "unknown error"
             print(f"     ❌ ERROR {status}: {err_text}")
-            print(f"     🔄 Will retry after mandatory wait...")
-            break
+            if status == 422:
+                print(f"     🔍 Validation error — sending batch ONE BY ONE to skip bad addresses...")
+                good = 0; bad = 0
+                for recip in batch:
+                    if not is_valid_email(recip):
+                        print(f"     ✗ Skipping invalid: {recip}")
+                        bad += 1; continue
+                    try:
+                        r2 = requests.post(
+                            "https://api.resend.com/emails",
+                            headers={"Authorization": "Bearer " + RESEND_API_KEY, "Content-Type": "application/json"},
+                            json={"from": f"{FROM_NAME} <{FROM_EMAIL}>", "to": [recip], "subject": "${subject}", "html": html_template},
+                            timeout=30
+                        )
+                        if r2.status_code == 200:
+                            good += 1
+                        else:
+                            print(f"     ✗ Failed {recip}: {r2.text[:200]}")
+                            bad += 1
+                    except Exception as e2:
+                        print(f"     ✗ Error {recip}: {e2}")
+                        bad += 1
+                    time.sleep(0.3)
+                emails_this_round += good
+                total_sent += good
+                email_index += batch_size
+                with open("beelzeads_progress.txt", "w") as pf:
+                    pf.write(str(email_index))
+                print(f"     ✅ One-by-one done: {good} sent, {bad} skipped")
+            else:
+                print(f"     🔄 Non-422 error — skipping this batch to avoid getting stuck...")
+                email_index += batch_size
+                with open("beelzeads_progress.txt", "w") as pf:
+                    pf.write(str(email_index))
 
         if emails_this_round < EMAILS_PER_HOUR and email_index < total_emails:
             delay = random.randint(${delayMin}, ${delayMax})
@@ -3850,12 +3914,15 @@ while email_index < total_emails:
 
     progress_this_round = email_index - round_start_index
     if email_index < total_emails:
-        if progress_this_round == 0:
+                if progress_this_round == 0:
             no_progress_rounds += 1
             print(f"\\n⚠️  NO PROGRESS in round {hour_round}!")
             if no_progress_rounds >= 3:
-                print(f"\\n🛑 STOPPING — 3 rounds with no progress. Check Resend API key.")
-                break
+                print(f"\\n⚠️  3 no-progress rounds — FORCING ahead by 50 emails to skip bad block...")
+                email_index = min(email_index + 50, total_emails)
+                with open("beelzeads_progress.txt", "w") as pf:
+                    pf.write(str(email_index))
+                no_progress_rounds = 0
         else:
             no_progress_rounds = 0
 
