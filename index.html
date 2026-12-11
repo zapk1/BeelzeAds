@@ -554,7 +554,10 @@ pre.code-box { color:#1e293b; background:#ffffff; font-family:'Courier New',mono
       <h1>BeelzeAds</h1>
       <p>Mail & Advertising Platform</p>
     </div>
-    <div class="topbar-right">
+        <div class="topbar-right">
+    <button onclick="openHtmlPastePanel()" id="topHtmlBtn" style="width:36px;height:36px;border-radius:50%;background:#000;border:none;box-shadow:0 1px 6px rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;" title="Paste Email HTML">
+      <i data-lucide="clipboard-paste" style="width:16px;height:16px;color:#fff;stroke-width:1;"></i>
+    </button>
     <button onclick="hideTopbar()" style="width:36px;height:36px;border-radius:50%;background:#fff;border:none;box-shadow:0 1px 6px rgba(0,0,0,0.1);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;" title="Hide toolbar">
         <i data-lucide="chevron-up" style="width:16px;height:16px;color:#000;stroke-width:2.5;"></i>
       </button>
@@ -585,7 +588,10 @@ pre.code-box { color:#1e293b; background:#ffffff; font-family:'Courier New',mono
   <!-- EMAIL PREVIEW always visible below topbar -->
         <div id="mainPreviewArea" style="flex:1;overflow-y:auto;background:#e5e7eb;display:flex;align-items:flex-start;justify-content:center;padding:20px 20px 100px;min-height:calc(100vh - 56px);position:relative;">
     <!-- EMAIL CANVAS -->
-    <div id="emailCanvasWrap" style="width:100%;max-width:620px;position:relative;">
+     <div id="emailCanvasWrap" style="width:100%;max-width:620px;position:relative;">
+      <div id="customHtmlPreview" style="display:none;width:100%;max-width:580px;margin:0 auto;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.12);">
+        <iframe id="customHtmlPreviewFrame" title="Pasted email preview" style="display:block;width:100%;height:78vh;border:0;background:#fff;"></iframe>
+      </div>
       <div id="emailCanvas" onclick="canvasClick(event)" style="width:100%;min-height:600px;background:#fff;border-radius:14px;overflow-y:auto;overflow-x:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.12);position:relative;cursor:crosshair;user-select:none;max-width:580px;margin:0 auto;max-height:85vh;padding-bottom:100px;">
         <!-- Default header -->
                 <div id="canvasHeader" class="canvas-header-block" style="background:#ffffff;cursor:pointer;" onclick="event.stopPropagation();editHeaderOnCanvas()" onmouseenter="this.style.outline='2px dashed rgba(0,0,0,0.3)'" onmouseleave="this.style.outline='2px dashed transparent'">
@@ -1475,6 +1481,36 @@ You received this because you opted in.</textarea>
       <p style="font-size:0.74rem;color:#15803d;line-height:1.5;margin:0;">Each template shows the real email preview (not code). Tap one to load it back into the editor — your fields, recipients, and image URLs all come back. Then change recipients or regenerate the Python code.</p>
     </div>
     <div id="tplList" style="display:flex;flex-direction:column;gap:12px;"></div>
+  </div>
+</div>
+
+<!-- ════ PASTE EMAIL HTML PANEL ════ -->
+<div id="htmlPasteOverlay" onclick="closeHtmlPastePanel()" style="display:none;position:fixed;inset:0;z-index:601;background:rgba(0,0,0,0.4);"></div>
+<div id="htmlPastePanel" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:602;background:#fff;border-radius:20px;width:min(760px,95vw);max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.2);">
+  <div style="padding:16px 20px;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;z-index:2;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <i data-lucide="clipboard-paste" style="width:18px;height:18px;color:#111;stroke-width:1;"></i>
+      <span style="font-weight:800;font-size:0.95rem;">Paste Email HTML</span>
+    </div>
+    <button onclick="closeHtmlPastePanel()" style="background:#f5f5f5;border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+      <i data-lucide="x" style="width:14px;height:14px;color:#666;stroke-width:1;"></i>
+    </button>
+  </div>
+  <div style="padding:18px 20px 24px;display:flex;flex-direction:column;gap:12px;">
+    <p style="font-size:0.76rem;color:#6b7280;line-height:1.5;margin:0;">Paste any full email HTML (for example the code from Dark Master Store → Marketing HTML). Press <strong>Apply to All Emails</strong> and it replaces the email inside every generated Python script — Mailgun, SMTP and Resend.</p>
+    <textarea id="htmlPasteInput" spellcheck="false" placeholder="<html> ... paste your full email HTML here ... </html>" style="width:100%;min-height:200px;padding:12px 14px;border:1.5px solid #e5e5ea;border-radius:10px;font-family:'Courier New',monospace;font-size:0.76rem;line-height:1.6;background:#fafafa;outline:none;resize:vertical;box-sizing:border-box;"></textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button onclick="applyPastedHtml()" style="flex:1;min-width:150px;background:#000;color:#fff;border:none;border-radius:10px;padding:12px;font-size:0.86rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;">
+        <i data-lucide="check" style="width:15px;height:15px;stroke-width:1;"></i> Apply to All Emails
+      </button>
+            <button onclick="showPastedOnMainPreview()" style="background:#fff;color:#111;border:1.5px solid #d1d5db;border-radius:10px;padding:12px 16px;font-size:0.82rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;">
+        <i data-lucide="eye" style="width:13px;height:13px;stroke-width:1;"></i> Show in Main Preview
+      </button>
+      <button onclick="clearPastedHtml()" style="background:#fff;color:#e74c3c;border:1.5px solid #fecaca;border-radius:10px;padding:12px 16px;font-size:0.82rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;">
+        <i data-lucide="trash-2" style="width:13px;height:13px;stroke-width:1;"></i> Clear
+      </button>
+    </div>
+    <div id="htmlPasteStatus" style="display:none;font-size:0.76rem;font-weight:700;color:#16a34a;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:9px 12px;"></div>
   </div>
 </div>
 
@@ -3582,6 +3618,9 @@ ${footerCodeHtml}
 </body>
 </html>`;
 
+  // If the admin pasted their own HTML, it replaces the whole email document
+  const _finalHtml = (customEmailHTML && customEmailHTML.trim()) ? customEmailHTML : emailHtmlPy;
+
 // ── SMTP CODE GENERATION (Zoho / Gmail / any SMTP) ──
   if (mgProvider === 'smtp') {
     const smtpServer = document.getElementById('smtpServer') ? (document.getElementById('smtpServer').value.trim() || 'smtp.zoho.com') : 'smtp.zoho.com';
@@ -3613,7 +3652,7 @@ FROM_NAME = "${fromNameS}"
 FROM_EMAIL = "${fromEmailS}"
 EMAILS_PER_HOUR = ${emailsPerHour}
 
-html_template = """${emailHtmlPy}"""
+html_template = """${_finalHtml}"""
 
 recipients = ${recipsPy}
 
@@ -3758,7 +3797,7 @@ FROM_EMAIL = "${resendFrom}"
 FROM_NAME = "${fromNameR}"
 EMAILS_PER_HOUR = ${emailsPerHour}
 
-html_template = """${emailHtmlPy}"""
+html_template = """${_finalHtml}"""
 
 recipients = ${recipsPy}
 
@@ -5251,6 +5290,82 @@ function inlineCancel() { /* No-op */ }
 
 
 
+// ─── PASTE EMAIL HTML — replaces the email in every generated Python script ───
+var customEmailHTML = localStorage.getItem('beelze_customEmailHTML') || '';
+
+function openHtmlPastePanel(){
+  document.getElementById('htmlPasteOverlay').style.display = 'block';
+  document.getElementById('htmlPastePanel').style.display = 'block';
+  document.getElementById('htmlPasteInput').value = customEmailHTML;
+  document.getElementById('htmlPasteStatus').style.display = 'none';
+  document.body.style.overflow = 'hidden';
+  i();
+}
+function closeHtmlPastePanel(){
+  document.getElementById('htmlPasteOverlay').style.display = 'none';
+  document.getElementById('htmlPastePanel').style.display = 'none';
+  document.body.style.overflow = '';
+  applyCustomPreview();
+}
+function applyPastedHtml(){
+  var v = document.getElementById('htmlPasteInput').value.trim();
+  customEmailHTML = v;
+  localStorage.setItem('beelze_customEmailHTML', v);
+  var st = document.getElementById('htmlPasteStatus');
+  st.style.display = 'block';
+  st.style.color = '#16a34a';
+  st.style.background = '#f0fdf4';
+  st.style.borderColor = '#bbf7d0';
+  st.textContent = v
+    ? 'Applied — every generated Python script now uses your pasted HTML.'
+    : 'Nothing pasted — scripts will use the canvas-built email.';
+    applyCustomPreview();
+  try { mgGenerateFromCanvas(); } catch(e){ console.warn(e); }
+  i();
+}
+function clearPastedHtml(){
+  document.getElementById('htmlPasteInput').value = '';
+  customEmailHTML = '';
+  localStorage.removeItem('beelze_customEmailHTML');
+  var st = document.getElementById('htmlPasteStatus');
+  st.style.display = 'block';
+  st.style.color = '#b91c1c';
+  st.style.background = '#fef2f2';
+  st.style.borderColor = '#fecaca';
+  st.textContent = 'Cleared — scripts will use the canvas-built email again.';
+    applyCustomPreview();
+  try { mgGenerateFromCanvas(); } catch(e){ console.warn(e); }
+}
+// Swap the main editor preview: pasted HTML takes over, canvas comes back when cleared
+function applyCustomPreview(){
+  var box = document.getElementById('customHtmlPreview');
+  var frame = document.getElementById('customHtmlPreviewFrame');
+  var canvas = document.getElementById('emailCanvas');
+  if (!box || !frame || !canvas) return;
+  var has = customEmailHTML && customEmailHTML.trim();
+  if (has) {
+    frame.srcdoc = customEmailHTML;
+    box.style.display = 'block';
+    canvas.style.display = 'none';
+  } else {
+    box.style.display = 'none';
+    frame.srcdoc = '';
+    canvas.style.display = '';
+  }
+}
+function showPastedOnMainPreview(){
+  var v = document.getElementById('htmlPasteInput').value.trim();
+  var box = document.getElementById('customHtmlPreview');
+  var frame = document.getElementById('customHtmlPreviewFrame');
+  var canvas = document.getElementById('emailCanvas');
+  if (!box || !frame || !canvas) return;
+  if (!v) { box.style.display = 'none'; frame.srcdoc = ''; canvas.style.display = ''; return; }
+  frame.srcdoc = v;
+  box.style.display = 'block';
+  canvas.style.display = 'none';
+  closeHtmlPastePanel();
+}
+
 // ─── BOOT SEQUENCE ───
 
 window.addEventListener('DOMContentLoaded', function() {
@@ -5273,7 +5388,8 @@ window.addEventListener('DOMContentLoaded', function() {
 
             mgLoadSaved();
       mgLoadAccounts();
-      canvasLoadSaved(); // This rebuilds the canvas from saved elements
+            canvasLoadSaved(); // This rebuilds the canvas from saved elements
+      applyCustomPreview(); // If HTML was pasted, show it instead of the canvas
       // Restore CTA toggle
       var savedCtaToggle = localStorage.getItem('beelze_mgCtaToggle');
       var ctaToggleEl = document.getElementById('mgCtaToggle');
