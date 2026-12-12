@@ -5812,7 +5812,7 @@ function bzListText(kind) {
     if (wantEmails) items = items.concat(bzEmailFilter === 'business' ? groups.biz : (bzEmailFilter === 'free' ? groups.free : bzScanEmails));
     if (wantNumbers) items = items.concat(bzScanNumbers);
   }
-  return items.join(', ');
+  return items.map(function (x) { return x + ','; }).join('\n');
 }
 
 function bzChip(label, key) {
