@@ -527,6 +527,46 @@ pre.code-box { color:#1e293b; background:#ffffff; font-family:'Courier New',mono
 #mainPreviewContent { display:none !important; }
 #inlineToolbar { display:none !important; }
 
+/* ════ CONTACT SCANNER ════ */
+.bzModeBtn{flex:1;padding:10px 6px;border-radius:11px;border:1.5px solid #e9e9ee;background:#fff;color:#6e6e73;font-family:'Inter',sans-serif;font-size:0.78rem;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.bzModeBtn.active{background:#000;border-color:#000;color:#fff;}
+.bzDrop{border:2px dashed #dcdce3;border-radius:14px;padding:20px 14px;text-align:center;cursor:pointer;transition:all .15s;background:#fafafc;}
+.bzDrop:hover,.bzDrop.drag{border-color:#6366f1;background:#f5f5ff;}
+.bzThumbGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px;margin-top:12px;}
+.bzThumbGrid:empty{display:none;}
+.bzThumb{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#f2f2f7;border:1px solid #ececf1;}
+.bzThumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.bzBadge{position:absolute;top:3px;left:3px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:rgba(0,0,0,0.72);color:#fff;font-size:0.58rem;font-weight:800;display:flex;align-items:center;justify-content:center;}
+.bzState{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:0.7rem;font-weight:800;color:#111;background:rgba(255,255,255,0.78);}
+.bzThumb.done .bzState{background:rgba(48,209,88,0.18);color:#178a3c;}
+.bzThumb.fail .bzState{background:rgba(255,59,48,0.18);color:#c0271e;}
+.bzChip{padding:6px 11px;border-radius:99px;border:1px solid #e9e9ee;background:#fff;font-family:'Inter',sans-serif;font-size:0.7rem;font-weight:700;color:#6e6e73;cursor:pointer;}
+.bzChip.active{background:#111;border-color:#111;color:#fff;}
+.bzOut{font-family:'Courier New',monospace;font-size:0.78rem;line-height:1.85;color:#111;background:#fafafc;border:1px solid #ececf1;border-radius:12px;padding:11px 13px;max-height:210px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;}
+
+/* ════ CONTACT SCANNER — FULL SCREEN ════ */
+#bzScanPanel{position:fixed;inset:0;z-index:621;background:#fff;display:none;flex-direction:column;width:100%;height:100%;max-height:none;border-radius:0;border:none;box-shadow:none;overflow:hidden;}
+.bzScanHead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid #ececf1;background:#fff;flex-shrink:0;}
+.bzScanHeadTitle{font-weight:800;font-size:1.05rem;color:#111;letter-spacing:-0.3px;}
+.bzScanHeadSub{font-size:0.7rem;color:#8a8a8a;font-weight:500;margin-top:1px;}
+.bzCloseBtn{width:38px;height:38px;border-radius:50%;border:none;background:#f2f2f7;color:#555;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.bzCloseBtn:active{background:#e5e5ea;}
+.bzScanBody{flex:1;overflow-y:auto;padding:16px 16px 40px;width:100%;max-width:820px;margin:0 auto;box-sizing:border-box;}
+.bzModeBtn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:15px 6px;border-radius:15px;border:1.5px solid #e9e9ee;background:#fff;color:#6e6e73;font-family:'Inter',sans-serif;cursor:pointer;transition:all .15s;}
+.bzModeBtn i{width:20px;height:20px;stroke-width:2.2;}
+.bzModeBtn .bzModeTitle{font-size:0.84rem;font-weight:800;color:#111;line-height:1;}
+.bzModeBtn .bzModeSub{font-size:0.6rem;font-weight:600;color:#9a9aa2;line-height:1.2;}
+.bzModeBtn.active{background:#111;border-color:#111;box-shadow:0 8px 22px rgba(0,0,0,.2);}
+.bzModeBtn.active i{color:#fff;}
+.bzModeBtn.active .bzModeTitle{color:#fff;}
+.bzModeBtn.active .bzModeSub{color:rgba(255,255,255,.72);}
+.bzChip{display:inline-flex;align-items:center;gap:5px;padding:8px 14px;border-radius:99px;border:1.5px solid #e9e9ee;background:#fff;font-family:'Inter',sans-serif;font-size:0.74rem;font-weight:800;color:#5a5a63;cursor:pointer;transition:all .15s;}
+.bzChip.active{background:#111;border-color:#111;color:#fff;}
+.bzCopyBtn{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:10px;border:none;background:#f2f2f7;color:#111;font-family:'Inter',sans-serif;font-size:0.72rem;font-weight:800;cursor:pointer;flex-shrink:0;}
+.bzCopyBtn i{width:12px;height:12px;stroke-width:2.5;}
+.bzCopyBtn:active{opacity:.7;}
+.bzRunBtn{width:100%;padding:15px;border-radius:14px;border:none;background:#111;color:#fff;font-family:'Inter',sans-serif;font-size:0.92rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;}
+.bzRunBtn:disabled{opacity:.55;}
 </style>
 </head>
 <body>
@@ -555,6 +595,9 @@ pre.code-box { color:#1e293b; background:#ffffff; font-family:'Courier New',mono
       <p>Mail & Advertising Platform</p>
     </div>
         <div class="topbar-right">
+    <button onclick="openContactScanner()" id="topScanBtn" style="width:36px;height:36px;border-radius:50%;background:#fff;border:none;box-shadow:0 1px 6px rgba(0,0,0,0.1);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;" title="Scan contacts from photos">
+      <i data-lucide="camera" style="width:16px;height:16px;color:#6366f1;stroke-width:2.5;"></i>
+    </button>
     <button onclick="openHtmlPastePanel()" id="topHtmlBtn" style="width:36px;height:36px;border-radius:50%;background:#000;border:none;box-shadow:0 1px 6px rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;" title="Paste Email HTML">
       <i data-lucide="clipboard-paste" style="width:16px;height:16px;color:#fff;stroke-width:1;"></i>
     </button>
@@ -1384,6 +1427,79 @@ You received this because you opted in.</textarea>
 
   </div>
 
+</div>
+
+<!-- ════════ CONTACT SCANNER — photos to emails & numbers ════════ -->
+<div id="bzScanOverlay" onclick="closeContactScanner()" style="display:none;position:fixed;inset:0;z-index:620;background:rgba(0,0,0,0.4);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);"></div>
+<div id="bzScanPanel">
+  <div class="bzScanHead">
+    <div style="display:flex;align-items:center;gap:11px;min-width:0;">
+      <div style="width:40px;height:40px;background:#000;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <i data-lucide="scan-line" style="width:19px;height:19px;color:#fff;"></i>
+      </div>
+      <div style="min-width:0;">
+        <div class="bzScanHeadTitle">Scan Contacts</div>
+        <div class="bzScanHeadSub">Photos → emails &amp; numbers</div>
+      </div>
+    </div>
+    <button class="bzCloseBtn" onclick="closeContactScanner()" title="Close">
+      <i data-lucide="x" style="width:16px;height:16px;stroke-width:2.5;"></i>
+    </button>
+  </div>
+  <div class="bzScanBody">
+    <div style="font-size:0.62rem;font-weight:800;color:#8a8a8a;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:8px;">What should I find?</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;">
+      <button class="bzModeBtn" data-mode="emails" onclick="bzSetMode('emails')">
+        <i data-lucide="mail"></i>
+        <span class="bzModeTitle">Emails</span>
+        <span class="bzModeSub">@ addresses only</span>
+      </button>
+      <button class="bzModeBtn" data-mode="numbers" onclick="bzSetMode('numbers')">
+        <i data-lucide="phone"></i>
+        <span class="bzModeTitle">Numbers</span>
+        <span class="bzModeSub">phone only</span>
+      </button>
+      <button class="bzModeBtn active" data-mode="both" onclick="bzSetMode('both')">
+        <i data-lucide="layers"></i>
+        <span class="bzModeTitle">Both</span>
+        <span class="bzModeSub">everything</span>
+      </button>
+    </div>
+
+    <div id="bzScanDrop" class="bzDrop" onclick="document.getElementById('bzScanInput').click()" ondragover="event.preventDefault();this.classList.add('drag');" ondragleave="this.classList.remove('drag');" ondrop="event.preventDefault();this.classList.remove('drag');bzAddScanFiles(event.dataTransfer.files);" style="padding:34px 16px;">
+      <div style="width:54px;height:54px;border-radius:17px;background:#eef0ff;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
+        <i data-lucide="images" style="width:25px;height:25px;color:#6366f1;stroke-width:2.2;"></i>
+      </div>
+      <div style="font-size:0.98rem;font-weight:800;color:#111;">Add photos</div>
+      <div style="font-size:0.74rem;color:#8a8a8a;font-weight:500;margin-top:4px;line-height:1.5;">Tap to pick from your gallery — 20+ at once is fine</div>
+    </div>
+    <input id="bzScanInput" type="file" accept="image/*" multiple onchange="bzAddScanFiles(this.files);this.value='';" style="display:none;"/>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;min-height:16px;">
+      <div id="bzScanCount" style="font-size:0.7rem;font-weight:700;color:#8a8a8a;"></div>
+      <button id="bzScanClearBtn" onclick="bzClearScanFiles()" style="display:none;background:none;border:none;font-family:'Inter',sans-serif;font-size:0.7rem;font-weight:800;color:#ff3b30;cursor:pointer;padding:0;">Clear</button>
+    </div>
+    <div id="bzScanThumbs" class="bzThumbGrid"></div>
+
+    <div id="bzScanProgressWrap" style="display:none;margin-top:12px;">
+      <div style="height:6px;background:#f0f0f4;border-radius:99px;overflow:hidden;">
+        <div id="bzScanProgressBar" style="height:100%;width:0%;background:#000;border-radius:99px;transition:width .25s;"></div>
+      </div>
+      <div id="bzScanProgressText" style="font-size:0.7rem;font-weight:600;color:#8a8a8a;margin-top:6px;"></div>
+    </div>
+
+    <button id="bzScanRunBtn" class="bzRunBtn" onclick="bzRunScan()" style="display:none;margin-top:14px;">
+      <i data-lucide="scan-text" style="width:17px;height:17px;stroke-width:2.5;"></i> Read photos
+    </button>
+
+    <div id="bzScanStatus" style="font-size:0.72rem;font-weight:800;color:#178a3c;margin-top:10px;"></div>
+    <div id="bzScanResults"></div>
+
+    <div style="margin-top:14px;display:flex;gap:6px;align-items:flex-start;">
+      <i data-lucide="shield-check" style="width:12px;height:12px;color:#8a8a8a;flex-shrink:0;margin-top:2px;"></i>
+      <p style="font-size:0.66rem;color:#8a8a8a;line-height:1.5;margin:0;font-weight:500;">Photos are read on your own device. Nothing is uploaded.</p>
+    </div>
+  </div>
 </div>
 
 <!-- ════ SMTP SETTINGS POPUP ════ -->
@@ -5430,6 +5546,354 @@ window.addEventListener('DOMContentLoaded', function() {
   }, 2500);
 });
 
+
+
+// ══════════════════════════════════════════════════════════════════
+// CONTACT SCANNER — read photos, pull out emails & phone numbers
+// ══════════════════════════════════════════════════════════════════
+const BZ_FREE_DOMAINS = ['gmail.com','googlemail.com','yahoo.com','yahoo.co.uk','yahoo.co.za','ymail.com','hotmail.com','hotmail.co.uk','outlook.com','live.com','msn.com','icloud.com','me.com','mac.com','aol.com','protonmail.com','proton.me','gmx.com','gmx.net','mail.com','yandex.com','web.de','mail.ru'];
+let bzScanFiles = [];
+let bzScanUrls = [];
+let bzScanMode = 'both';
+let bzScanEmails = [];
+let bzScanNumbers = [];
+let bzScanBusy = false;
+let bzEmailFilter = 'all';
+let bzTessPromise = null;
+let bzStatusTimer = null;
+
+function openContactScanner() {
+  document.getElementById('bzScanOverlay').style.display = 'block';
+  document.getElementById('bzScanPanel').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+  bzSetMode(bzScanMode);
+  i();
+}
+
+function closeContactScanner() {
+  document.getElementById('bzScanOverlay').style.display = 'none';
+  document.getElementById('bzScanPanel').style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+function bzSetMode(mode) {
+  bzScanMode = mode;
+  const btns = document.querySelectorAll('.bzModeBtn');
+  for (let n = 0; n < btns.length; n++) {
+    btns[n].classList.toggle('active', btns[n].getAttribute('data-mode') === mode);
+  }
+  if (bzScanEmails.length || bzScanNumbers.length) bzRenderScanResults();
+}
+
+function bzAddScanFiles(list) {
+  const incoming = Array.prototype.slice.call(list || []);
+  for (let n = 0; n < incoming.length; n++) {
+    const f = incoming[n];
+    if (!f || !f.type || f.type.indexOf('image/') !== 0) continue;
+    let dup = false;
+    for (let k = 0; k < bzScanFiles.length; k++) {
+      if (bzScanFiles[k].name === f.name && bzScanFiles[k].size === f.size) { dup = true; break; }
+    }
+    if (!dup) bzScanFiles.push(f);
+  }
+  bzRenderScanThumbs();
+}
+
+function bzClearScanFiles() {
+  bzScanFiles = [];
+  bzScanEmails = [];
+  bzScanNumbers = [];
+  bzEmailFilter = 'all';
+  document.getElementById('bzScanResults').innerHTML = '';
+  document.getElementById('bzScanStatus').textContent = '';
+  document.getElementById('bzScanProgressWrap').style.display = 'none';
+  document.getElementById('bzScanProgressBar').style.width = '0%';
+  bzRenderScanThumbs();
+}
+
+function bzRenderScanThumbs() {
+  for (let n = 0; n < bzScanUrls.length; n++) URL.revokeObjectURL(bzScanUrls[n]);
+  bzScanUrls = [];
+  let html = '';
+  for (let n = 0; n < bzScanFiles.length; n++) {
+    const u = URL.createObjectURL(bzScanFiles[n]);
+    bzScanUrls.push(u);
+    html += '<div class="bzThumb" id="bzThumb' + n + '"><img src="' + u + '" alt=""><span class="bzBadge">' + (n + 1) + '</span><span class="bzState"></span></div>';
+  }
+  document.getElementById('bzScanThumbs').innerHTML = html;
+  const count = bzScanFiles.length;
+  document.getElementById('bzScanCount').textContent = count ? count + ' photo' + (count === 1 ? '' : 's') + ' selected' : '';
+  document.getElementById('bzScanClearBtn').style.display = count ? 'block' : 'none';
+  document.getElementById('bzScanRunBtn').style.display = count ? 'flex' : 'none';
+}
+
+function bzLoadTesseract() {
+  if (bzTessPromise) return bzTessPromise;
+  bzTessPromise = new Promise(function (resolve, reject) {
+    if (window.Tesseract) { resolve(window.Tesseract); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    s.onload = function () {
+      if (window.Tesseract) resolve(window.Tesseract);
+      else { bzTessPromise = null; reject(new Error('The text reader could not start. Check your connection and try again.')); }
+    };
+    s.onerror = function () {
+      bzTessPromise = null;
+      reject(new Error('Could not download the text reader. Check your connection and try again.'));
+    };
+    document.head.appendChild(s);
+  });
+  return bzTessPromise;
+}
+
+let bzWorkerPromise = null;
+function bzGetWorker() {
+  if (bzWorkerPromise) return bzWorkerPromise;
+  bzWorkerPromise = (async function () {
+    const Tesseract = await bzLoadTesseract();
+    const worker = await Tesseract.createWorker('eng');
+    return worker;
+  })().catch(function (e) { bzWorkerPromise = null; throw e; });
+  return bzWorkerPromise;
+}
+
+function bzShrinkImage(file) {
+  return new Promise(function (resolve) {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = function () {
+      const w = img.naturalWidth, h = img.naturalHeight;
+      const scale = Math.min(1, 1500 / Math.max(w, h));
+      if (scale >= 1 || !w || !h) { URL.revokeObjectURL(url); resolve(file); return; }
+      const c = document.createElement('canvas');
+      c.width = Math.round(w * scale);
+      c.height = Math.round(h * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(function (blob) {
+        URL.revokeObjectURL(url);
+        if (!blob) { resolve(file); return; }
+        resolve(new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }));
+      }, 'image/jpeg', 0.92);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
+    img.src = url;
+  });
+}
+
+async function bzRunScan() {
+  if (bzScanBusy) return;
+  if (!bzScanFiles.length) { bzFlash('Add at least one photo first.', true); return; }
+  bzScanBusy = true;
+  const runBtn = document.getElementById('bzScanRunBtn');
+  const progWrap = document.getElementById('bzScanProgressWrap');
+  const progBar = document.getElementById('bzScanProgressBar');
+  const progTxt = document.getElementById('bzScanProgressText');
+  runBtn.disabled = true;
+  runBtn.style.opacity = '0.55';
+  progWrap.style.display = 'block';
+  progBar.style.width = '0%';
+  bzScanEmails = [];
+  bzScanNumbers = [];
+  bzEmailFilter = 'all';
+  document.getElementById('bzScanResults').innerHTML = '';
+  document.getElementById('bzScanStatus').textContent = '';
+  let allText = '';
+  let failed = 0;
+  try {
+    progTxt.textContent = 'Loading the text reader…';
+    const worker = await bzGetWorker();
+    for (let idx = 0; idx < bzScanFiles.length; idx++) {
+      const thumb = document.getElementById('bzThumb' + idx);
+      const state = thumb ? thumb.querySelector('.bzState') : null;
+      progTxt.textContent = 'Reading photo ' + (idx + 1) + ' of ' + bzScanFiles.length + '…';
+      progBar.style.width = Math.round((idx / bzScanFiles.length) * 100) + '%';
+      if (state) { state.style.display = 'flex'; state.textContent = '…'; }
+      try {
+        const prepared = await bzShrinkImage(bzScanFiles[idx]);
+        const res = await worker.recognize(prepared);
+        allText += '\n' + ((res && res.data && res.data.text) || '');
+        if (thumb) thumb.classList.add('done');
+        if (state) state.textContent = '✓';
+      } catch (e) {
+        failed++;
+        if (thumb) thumb.classList.add('fail');
+        if (state) state.textContent = '!';
+      }
+    }
+    progBar.style.width = '100%';
+    progTxt.textContent = 'Sorting what was found…';
+    bzScanEmails = bzFindEmails(allText);
+    bzScanNumbers = bzFindNumbers(allText);
+    bzRenderScanResults();
+    progTxt.textContent = 'Done — ' + (bzScanFiles.length - failed) + ' of ' + bzScanFiles.length + ' photo' + (bzScanFiles.length === 1 ? '' : 's') + ' read.';
+  } catch (e) {
+    bzWorkerPromise = null;
+    progTxt.textContent = (e && e.message) || 'Something went wrong while reading the photos.';
+  } finally {
+    bzScanBusy = false;
+    runBtn.disabled = false;
+    runBtn.style.opacity = '1';
+    i();
+  }
+}
+
+function bzFindEmails(text) {
+  const re = /[A-Za-z0-9._%+\-]+(?:\s*@\s*)[A-Za-z0-9\-]+(?:\s*\.\s*[A-Za-z]{2,})+/g;
+  const seen = {};
+  const out = [];
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    const email = m[0].replace(/\s+/g, '').toLowerCase().replace(/^[.\-_]+/, '').replace(/[.\-_]+$/, '');
+    if (!/^[a-z0-9._%+\-]+@[a-z0-9\-]+(\.[a-z0-9\-]+)*\.[a-z]{2,24}$/.test(email)) continue;
+    if (/\.(png|jpe?g|gif|webp|svg|bmp|pdf|html?)$/i.test(email)) continue;
+    if (email.length > 254) continue;
+    const local = email.split('@')[0];
+    if (!local || local.length > 64) continue;
+    if (seen[email]) continue;
+    seen[email] = 1;
+    out.push(email);
+  }
+  return out;
+}
+
+function bzFindNumbers(text) {
+  const re = /(?<![A-Za-z0-9])(\+?\d[\d\s().\-]{6,}\d)(?![0-9])/g;
+  const seen = {};
+  const out = [];
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    const raw = m[1];
+    if (/[A-Za-z]/.test(raw)) continue;
+    const digits = raw.replace(/\D/g, '');
+    if (digits.length < 9 || digits.length > 15) continue;
+    if (/^(\d)\1+$/.test(digits)) continue;
+    const plus = raw.trim().charAt(0) === '+';
+    if (digits.length === 13 && !plus && digits.indexOf('27') !== 0) continue;
+    let norm = '';
+    if (digits.length === 11 && digits.indexOf('27') === 0) {
+      norm = '+27 ' + digits.slice(2, 4) + ' ' + digits.slice(4, 7) + ' ' + digits.slice(7);
+    } else if (digits.length === 10 && digits.charAt(0) === '0') {
+      norm = digits.slice(0, 3) + ' ' + digits.slice(3, 6) + ' ' + digits.slice(6);
+    } else if (digits.length === 9 && /^[6-8]/.test(digits)) {
+      norm = '0' + digits.slice(0, 2) + ' ' + digits.slice(2, 5) + ' ' + digits.slice(5);
+    } else if (digits.length >= 9 && digits.length <= 15) {
+      norm = (plus ? '+' : '') + digits;
+    }
+    if (!norm) continue;
+    const key = digits.indexOf('27') === 0 && digits.length === 11 ? '0' + digits.slice(2) : digits;
+    if (seen[key]) continue;
+    seen[key] = 1;
+    out.push(norm);
+  }
+  return out;
+}
+
+function bzEmailGroups() {
+  const biz = [];
+  const free = [];
+  for (let n = 0; n < bzScanEmails.length; n++) {
+    const domain = bzScanEmails[n].split('@')[1];
+    if (BZ_FREE_DOMAINS.indexOf(domain) === -1) biz.push(bzScanEmails[n]);
+    else free.push(bzScanEmails[n]);
+  }
+  return { biz: biz, free: free };
+}
+
+function bzListText(kind) {
+  const groups = bzEmailGroups();
+  let items = [];
+  if (kind === 'emails') {
+    items = bzEmailFilter === 'business' ? groups.biz : (bzEmailFilter === 'free' ? groups.free : bzScanEmails);
+  } else if (kind === 'numbers') {
+    items = bzScanNumbers;
+  } else {
+    const wantEmails = bzScanMode !== 'numbers';
+    const wantNumbers = bzScanMode !== 'emails';
+    if (wantEmails) items = items.concat(bzEmailFilter === 'business' ? groups.biz : (bzEmailFilter === 'free' ? groups.free : bzScanEmails));
+    if (wantNumbers) items = items.concat(bzScanNumbers);
+  }
+  return items.join(', ');
+}
+
+function bzChip(label, key) {
+  return '<button class="bzChip' + (bzEmailFilter === key ? ' active' : '') + '" onclick="bzSetEmailFilter(\'' + key + '\')">' + label + '</button>';
+}
+
+function bzCopyBtn(kind) {
+  return '<button class="bzCopyBtn" onclick="bzCopyList(\'' + kind + '\')"><i data-lucide="copy"></i> Copy</button>';
+}
+
+function bzRenderScanResults() {
+  const host = document.getElementById('bzScanResults');
+  const wantEmails = bzScanMode !== 'numbers';
+  const wantNumbers = bzScanMode !== 'emails';
+  const emails = wantEmails ? bzScanEmails : [];
+  const numbers = wantNumbers ? bzScanNumbers : [];
+  if (!emails.length && !numbers.length) {
+    host.innerHTML = '<div style="margin-top:14px;padding:14px 15px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;font-size:0.76rem;color:#9a3412;font-weight:600;line-height:1.55;">Nothing found yet. Use a sharper photo, or crop closer to the contact details and try again.</div>';
+    return;
+  }
+  let html = '';
+  if (emails.length) {
+    const groups = bzEmailGroups();
+    const shown = bzEmailFilter === 'business' ? groups.biz : (bzEmailFilter === 'free' ? groups.free : emails);
+    html += '<div style="margin-top:16px;">';
+    html += '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px;">';
+    html += '<div style="font-size:0.62rem;font-weight:800;color:#8a8a8a;text-transform:uppercase;letter-spacing:0.07em;">Emails · ' + emails.length + '</div>';
+    html += bzCopyBtn('emails');
+    html += '</div>';
+    html += '<div style="display:flex;gap:6px;margin-bottom:9px;flex-wrap:wrap;">';
+    html += bzChip('All ' + emails.length, 'all');
+    html += bzChip('Business ' + groups.biz.length, 'business');
+    html += bzChip('Gmail &amp; free ' + groups.free.length, 'free');
+    html += '</div>';
+    html += '<div class="bzOut">' + (shown.length ? shown.map(function (e) { return e + ','; }).join('\n') : 'Nothing in this group.') + '</div>';
+    html += '</div>';
+  }
+  if (numbers.length) {
+    html += '<div style="margin-top:16px;">';
+    html += '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px;">';
+    html += '<div style="font-size:0.62rem;font-weight:800;color:#8a8a8a;text-transform:uppercase;letter-spacing:0.07em;">Phone numbers · ' + numbers.length + '</div>';
+    html += bzCopyBtn('numbers');
+    html += '</div>';
+    html += '<div class="bzOut">' + numbers.map(function (p) { return p + ','; }).join('\n') + '</div>';
+    html += '</div>';
+  }
+  html += '<button class="bzRunBtn" onclick="bzCopyList(\'all\')" style="margin-top:14px;"><i data-lucide="copy-check" style="width:16px;height:16px;stroke-width:2.5;"></i> Copy everything</button>';
+  host.innerHTML = html;
+  i();
+}
+
+function bzSetEmailFilter(key) {
+  bzEmailFilter = key;
+  bzRenderScanResults();
+}
+
+function bzCopyList(kind) {
+  const text = bzListText(kind);
+  if (!text) { bzFlash('Nothing to copy yet.', true); return; }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { bzFlash('Copied — ready to paste.'); });
+    return;
+  }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); bzFlash('Copied — ready to paste.'); } catch (e) { bzFlash('Could not copy automatically. Select the list and copy it.', true); }
+  document.body.removeChild(ta);
+}
+
+function bzFlash(msg, isError) {
+  const el = document.getElementById('bzScanStatus');
+  if (!el) return;
+  el.textContent = msg;
+  el.style.color = isError ? '#c0271e' : '#178a3c';
+  if (bzStatusTimer) clearTimeout(bzStatusTimer);
+  bzStatusTimer = setTimeout(function () { el.textContent = ''; }, 2600);
+}
 
 </script>
 </body>
